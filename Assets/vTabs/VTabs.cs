@@ -660,10 +660,11 @@ namespace VTabs
 
                         var folderIid = AssetDatabase.LoadAssetAtPath<Object>(AssetDatabase.GUIDToAssetPath(delayedFolderGuid)).GetObjectID();
 
-#if UNITY_6000_3_OR_NEWER
-                        browser.InvokeMethod("SetFolderSelection", new[] { (EntityId)folderIid }, false);
+#if UNITY_6000_6_OR_NEWER
+                    browser.InvokeMethod("SetFolderSelection", new[] { (EntityId)folderIid }, true, false);
+#elif UNITY_6000_3_OR_NEWER
 #else
-                        browser.InvokeMethod("SetFolderSelection", new[] { folderIid }, false);
+                    browser.InvokeMethod("SetFolderSelection", new[] { folderIid }, false);
 #endif
 
                         UpdateBrowserTitle(browser);
@@ -798,7 +799,7 @@ namespace VTabs
                 browser.GetFieldValue("m_ListArea").InvokeMethod("OnGUI", listAreaRect, m_ListKeyboardControlID);
 
                 // block grid size changes when ctrl-shift-scrolling
-                if (curEvent.holdingCmdOrCtrl)
+                if (curEvent.holdingCmdOrCtrl && curEvent.holdingShift)
                     browser.GetFieldValue("m_ListArea").SetMemberValue("gridSize", startGridSize);
 
 
@@ -1467,6 +1468,311 @@ namespace VTabs
 
 
 
+
+
+
+        static void UpdateFolderAltDrag() // update
+        {
+            void set_altDraggedObject()
+            {
+                if (altDraggingObject) return;
+
+
+
+                if (!curEvent.holdingAlt) return;
+
+                if (!DragAndDrop.objectReferences.Any()) { return; }
+                if (DragAndDrop.objectReferences.First() is not Object draggedObject) return;
+
+                altDraggingObject = true;
+                altDraggedObject = draggedObject;
+                altDraggedObject_sourceWindow = EditorWindow.mouseOverWindow;
+                // Log("set: " + altDraggedObject_sourceWindow);
+
+            }
+            void reset_altDraggingObject()
+            {
+                if (!altDraggingObject) return;
+
+                if (!curEvent.holdingAlt || curEvent.isDragPerform)
+                {
+                    altDraggingObject = false;
+                    altDraggedObject = null;
+                    altDraggedObject_sourceWindow = null;
+                    // "reset 1".Log();
+                }
+
+                if (!DragAndDrop.objectReferences.Any() || curEvent.isDragExit)
+                    EditorUtils.toCallNextUpdate += () =>
+                    EditorUtils.toCallNextUpdate += () =>
+                    {
+                        if (!DragAndDrop.objectReferences.Any())
+                        {
+                            altDraggingObject = false;
+                            altDraggedObject = null;
+                            altDraggedObject_sourceWindow = null;
+                            // "reset 2".Log();
+                        }
+
+                    };
+
+            }
+
+
+            set_altDraggedObject();
+            reset_altDraggingObject();
+
+
+            void vFlowOn()
+            {
+                void init()
+                {
+                    if (altDraggingWindow) return;
+
+                    if (!altDraggingObject) return;
+                    // Log("current: " + EditorWindow.mouseOverWindow);
+
+                    if ((EditorWindow.mouseOverWindow == altDraggedObject_sourceWindow)) return;
+
+
+
+
+                    var dummyFloatingWindow = EditorWindow.CreateInstance(t_InspectorWindow) as EditorWindow;
+
+                    dummyFloatingWindow.Show();
+
+
+
+                    var dockArea = dummyFloatingWindow.GetMemberValue<Object>("m_Parent");
+
+                    guis_byDockArea[dockArea] = new VTabsGUI(dockArea);
+
+
+                    altDraggedWindow = guis_byDockArea[dockArea].AddTab(new TabInfo(altDraggedObject));
+                    // "add tab".Log();
+
+                    dummyFloatingWindow.Close();
+
+
+
+
+
+                    draggedVFlowWindow = t_VFlowWindow.InvokeMethod("FromFloatingEditorWindow", altDraggedWindow);
+
+                    t_VFlow.GetMemberValue<IList>("allWindows").Add(draggedVFlowWindow);
+
+                    draggedVFlowWindow.SetMemberValue("isDragged", true);
+                    draggedVFlowWindow.SetMemberValue("isAltDraggedFromVTabs", true);
+
+                    draggedVFlowWindow.InvokeMethod("CenterHeaderOnMousePos");
+
+                    EditorUtils.toCallNextUpdate += () => draggedVFlowWindow.InvokeMethod("CenterHeaderOnMousePos");
+
+                    altDraggedWindow = draggedVFlowWindow.GetMemberValue<EditorWindow>("activeTab");
+
+
+
+
+
+                    // DragAndDrop.visualMode = DragAndDropVisualMode.None;
+                    // DragAndDrop.AcceptDrag();
+                    // DragAndDrop.objectReferences = new Object[0];
+                    // "init".Log();
+
+
+                    altDraggingWindow = true;
+
+
+
+
+                }
+                void finish()
+                {
+                    if (!altDraggingWindow) return;
+                    if (!curEvent.isDragPerform) return;
+
+                    DragAndDrop.AcceptDrag();
+                    curEvent.Use();
+                    DragAndDrop.objectReferences = new Object[0];
+                    // 2.Log();
+
+                    draggedVFlowWindow.SetMemberValue("isDragged", false);
+                    draggedVFlowWindow.SetMemberValue("isAltDraggedFromVTabs", false);
+
+
+
+                    altDraggingWindow = false;
+
+                    altDraggingObject = false;
+                    altDraggedObject = null;
+
+                    // "finish".Log();
+
+                }
+                void update()
+                {
+                    // return;
+                    if (!altDraggingWindow) return;
+
+
+                    // DragAndDrop.visualMode = DragAndDropVisualMode.None;
+                    DragAndDrop.visualMode = DragAndDropVisualMode.Generic;
+
+
+                }
+
+                init();
+                finish();
+                update();
+
+            }
+            void vFlowOff()
+            {
+                void init()
+                {
+                    if (altDraggingWindow) return;
+
+                    if (!altDraggingObject) return;
+                    // Log("current: " + EditorWindow.mouseOverWindow);
+
+                    if ((EditorWindow.mouseOverWindow == altDraggedObject_sourceWindow)) return;
+
+
+
+
+                    // var dummyWindow = EditorWindow.CreateInstance(t_InspectorWindow) as EditorWindow;
+
+                    // dummyWindow.Show();
+
+
+
+                    // var dockArea = dummyWindow.GetMemberValue<Object>("m_Parent");
+
+                    // guis_byDockArea[dockArea] = new VTabsGUI(dockArea);
+
+
+                    // VTabs.altDraggedWindow = guis_byDockArea[dockArea].AddTab(new TabInfo(altDraggedObject));
+                    // // "add tab".Log();
+
+                    // dummyWindow.Close();
+
+
+
+
+
+
+
+
+
+                    var dummyWindow = EditorWindow.CreateInstance(t_InspectorWindow) as EditorWindow;
+
+                    dummyWindow.Show();
+
+
+
+                    var dockArea = dummyWindow.GetMemberValue<Object>("m_Parent");
+
+                    guis_byDockArea[dockArea] = new VTabsGUI(dockArea);
+
+
+                    VTabs.altDraggedWindow = guis_byDockArea[dockArea].AddTab(new TabInfo(altDraggedObject));
+                    // "add tab".Log();
+
+                    dummyWindow.Close();
+
+
+
+
+
+
+
+                    // DragAndDrop.visualMode = DragAndDropVisualMode.None;
+                    // DragAndDrop.AcceptDrag();
+                    // DragAndDrop.objectReferences = new Object[0];
+                    // "init".Log();
+
+
+                    altDraggingWindow = true;
+
+
+
+
+                }
+                void finish()
+                {
+                    if (!altDraggingWindow) return;
+                    if (!curEvent.isDragPerform) return;
+
+                    DragAndDrop.AcceptDrag();
+                    curEvent.Use();
+                    DragAndDrop.objectReferences = new Object[0];
+                    // 2.Log();
+
+
+                    altDraggingWindow = false;
+
+                    altDraggingObject = false;
+                    altDraggedObject = null;
+
+                    // "finish".Log();
+
+                }
+                void update()
+                {
+                    // return;
+                    if (!altDraggingWindow) return;
+
+
+                    // DragAndDrop.visualMode = DragAndDropVisualMode.None;
+                    DragAndDrop.visualMode = DragAndDropVisualMode.Generic;
+
+
+                    var size = new Vector2(400, 300);
+
+                    if (altDraggedWindow.GetType() == t_PropertyEditor)
+                        size = new Vector2(350, 600);
+
+
+                    var rect = Rect.zero.SetMidPos(curEvent.mousePosition_screenSpace).SetWidthFromMid(size.x).SetHeight(size.y).MoveY(-20);
+
+                    altDraggedWindow.position = rect;
+
+
+                }
+
+                init();
+                finish();
+                update();
+
+            }
+
+            if (t_VFlow != null && !t_VFlowMenu.GetMemberValue<bool>("pluginDisabled"))
+                vFlowOn();
+            else
+                vFlowOff();
+
+        }
+
+        static bool altDraggingObject;
+        static Object altDraggedObject;
+        static EditorWindow altDraggedObject_sourceWindow;
+
+        static bool altDraggingWindow;
+        public static EditorWindow altDraggedWindow;
+
+        public static object draggedVFlowWindow;
+
+
+
+
+
+
+
+
+
+
+
+
         [InitializeOnLoadMethod]
         static void Init()
         {
@@ -1525,6 +1831,13 @@ namespace VTabs
 
 
 
+
+            EditorApplication.update -= UpdateFolderAltDrag;
+            EditorApplication.update += UpdateFolderAltDrag;
+
+
+
+
             // EditorApplication.delayCall += () => VTabsAddTabWindow.UpdateAllEntries();
 
             EditorApplication.delayCall += () => UpdateStyleSheet();
@@ -1573,6 +1886,9 @@ namespace VTabs
         public static Type t_VHierarchy = Type.GetType("VHierarchy.VHierarchy") ?? Type.GetType("VHierarchy.VHierarchy, VHierarchy, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null");
         public static Type t_VFolders = Type.GetType("VFolders.VFolders") ?? Type.GetType("VFolders.VFolders, VFolders, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null");
         public static Type t_VFavorites = Type.GetType("VFavorites.VFavorites") ?? Type.GetType("VFavorites.VFavorites, VFavorites, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null");
+        public static Type t_VFlow = Type.GetType("VFlow.VFlow") ?? Type.GetType("VFlow.VFlow, VFlow, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null");
+        public static Type t_VFlowWindow = Type.GetType("VFlow.VFlowWindow") ?? Type.GetType("VFlow.VFlowWindow, VFlow, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null");
+        public static Type t_VFlowMenu = Type.GetType("VFlow.VFlowMenu") ?? Type.GetType("VFlow.VFlowMenu, VFlow, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null");
 
         public static MethodInfo mi_WrappedBrowserOnGUI = typeof(VTabs).GetMethod(nameof(WrappedBrowserOnGUI), maxBindingFlags);
 
@@ -1585,7 +1901,7 @@ namespace VTabs
 
 
 
-        const string version = "2.1.9";
+        const string version = "2.2.0";
 
     }
 }

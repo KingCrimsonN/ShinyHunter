@@ -147,12 +147,12 @@ namespace VTabs
 
 
 
-                if (!Application.unityVersion.StartsWith("6000"))
+                // if (!Application.unityVersion.StartsWith("6000")) // todo make always work
                 {
                     var backgroundColor = isDarkTheme ? Greyscale(hoveredTab == activeTab ? .23f : .19f)
                                                       : Greyscale(hoveredTab == activeTab ? .25f : .2f);
 
-                    buttonRect.Resize(-2).DrawBlurred(backgroundColor, 3);
+                    buttonRect.Resize(-4).DrawBlurred(backgroundColor, 6);
                     buttonRect.Resize(-1).DrawBlurred(backgroundColor.SetAlpha(.6f), 5);
 
                 }
@@ -446,6 +446,8 @@ namespace VTabs
             if (!dragndropArea.Contains(e.originalMousePosition)) return;
 
 
+
+            if (activeTab == VTabs.altDraggedWindow) return;
 
             if (e is DragUpdatedEvent dragUpdatedEvent)
                 DragAndDrop.visualMode = DragAndDropVisualMode.Copy;

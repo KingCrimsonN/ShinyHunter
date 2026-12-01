@@ -1886,3 +1886,31 @@ All dex art/colors live on the `CritterFrames` asset; the sprites were assigned 
 - Critter attack lands -> `CreatureAI.KnockBackPlayer` -> `FirstPersonController.ApplyKnockback`: horizontal shove
   added to movement and decayed exponentially (`knockbackDamping`), plus a small hop through normal gravity. Cleared
   when the controller is disabled (frozen), so it isn't saved up. Also on the Climber's pounce.
+
+## Save system
+
+- Easy Save 3 for I/O/serialization, our own structure on top: `ISaveable` per manager (its own section of the slot
+  file), one persistent `SaveManager` that only orchestrates, static `SaveSystem` for anything the main menu needs
+  (no managers exist there). Registration is static so wake order doesn't matter.
+- Saves never contain UnityEngine.Object references. Easy Save CAN save them through its reference manager, but
+  that ties saves to scene objects/prefab instances and breaks across our persistent-singleton scenes. Instead:
+  asset GUIDs via `SaveAssetDatabase`, auto-built by the editor (Play mode / build), so new content needs no setup
+  and renaming/moving assets doesn't break saves. A missing ID (deleted content) is skipped with a warning.
+- Meal sprites aren't saved; `MealVisualConfig.ApplyTo` re-derives them on load (same method brewing uses), so art
+  changes reach old saves.
+- Loading relies on GameSession's "fresh session" design: the menu always starts a brand-new set of managers, so a
+  load only APPLIES saved data onto the new-game state - no reset logic. New game = load nothing.
+- Each save writes a whole new ES3File (no stale keys from removed sections), keeps the previous file as a backup,
+  and Easy Save writes via a temp file + swap. One failing section logs and doesn't block the others.
+- Autosave when arriving at the Hub from an expedition, one frame late so hub-arrival handlers (run end etc.) have
+  run. Also on leaving the game from the Hub (main menu / quit), so hub purchases aren't lost - toggle
+  `saveWhenLeavingFromHub`. Never mid-expedition: quitting a run returns you to the last hub save.
+- New Game takes the first EMPTY slot (interpretation of "the latest slot"); with all 3 full it opens the slot menu
+  to pick one to overwrite (suggests the least recently played). The slot is written immediately so it's claimed.
+- Settings are global, not per slot: moved from PlayerPrefs to `Settings.es3` (`SettingsStore`), with PlayerPrefs
+  read as a fallback once so existing settings carry over.
+- Play time counts unscaled time while a slot is active (tablet pause still counts; the menu doesn't).
+- Not saved (run-only state): PlayerHealth/expedition time, the active expedition meal, per-run capture counts.
+  Dialogue "already started" IS saved (otherwise intros replay every load).
+- Without the menu (Play from a scene in the editor) there's no slot and nothing is saved, unless
+  `SaveManager.slotWithoutMenu` is set.

@@ -158,3 +158,18 @@ via index-entry click, side arrows, or bookmarks, all through one flip animation
 Audio routing: Music.mixer and SoundFX.mixer output into Master.mixer's Master group; each mixer exposes its Master
 volume (`MasterVolume`, `MusicVolume`, `SFXVolume`). An AudioSource only obeys a slider if its Output is set to that
 mixer's group.
+
+## Save system (Save/)
+
+Easy Save 3 does the file I/O. One file per slot: `persistentDataPath/Saves/Slot1..3.es3`; global settings in
+`persistentDataPath/Settings.es3` (`SettingsStore`, used by `GameSettings`).
+
+| File | Role |
+|---|---|
+| `ISaveable.cs` | `SaveKey`, `Save(SaveSection)`, `Load(SaveSection)`. Implemented by InventoryManager ("Critters": held critters + dex progress + dex "new"), ToolInventoryManager ("Tools": slot layout + equipped), ResourceInventoryManager ("Ingredients": stacks in display order), MealInventoryManager ("Meals": bowls without sprites + shared capacity), MoneyManager ("Money"), DialogueManager ("Dialogue": started conversations) |
+| `SaveSection.cs` | A section's view of the slot file (keys prefixed "Key."), `Version` for migrations, asset ID helpers |
+| `SaveAssetDatabase.cs` (+ `Editor/SaveAssetDatabaseBuilder.cs`) | `Resources/SaveAssetDatabase.asset`: asset GUID <-> CreatureData/ToolData/ResourceData/DialogueData, plus MealVisualConfig. Rebuilt automatically on entering Play mode and before builds |
+| `SaveSystem.cs` | Static: slot paths, `GetSlotInfo`, `FirstEmptySlot`, `MostRecentSlot`, `DeleteSlot`, `RenameSlot`, and the menu -> game hand-off (`RequestNewGame/RequestLoad`, consumed by SaveManager) |
+| `SaveSlotInfo.cs` | Slot summary for the menu ("Meta.info"): name, last played, play time, version |
+| `SaveManager.cs` | Persistent (GameManagers). `Start`: consumes the request - load, or new game (written a frame later to claim the slot). Autosave a frame after the Hub loads coming from an expedition; also when leaving from the Hub (GameSession). Counts play time (unscaled). Each save: fresh ES3File of every section -> backup of the old file (.bac) -> write (temp file + swap). Load falls back to the backup |
+| `UI/SaveSlotMenuUI.cs`, `UI/SaveSlotEntryUI.cs`, `UI/HoldToConfirmButton.cs` | Main menu "Saved Games" sub-menu: rows, Back/Rename/Load, rename pop-up, hold-to-delete. `MainMenuController.NewGame` (first empty slot, else the menu in overwrite mode) / `OpenLoadGame` / `LaunchGame` |

@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// The player's settings: current values, saving (PlayerPrefs) and applying
+/// The player's settings: current values, saving (SettingsStore - the global Settings.es3) and applying
 /// them to the engine. Static - no scene object, no persistent manager - so it
 /// works in every scene, including pressing Play straight from a level.
 ///
@@ -129,24 +129,24 @@ public static class GameSettings
         if (cfg == null) Debug.LogWarning($"GameSettings: no '{ConfigResourceName}' asset in a Resources folder - volumes won't reach the mixers.");
 
         // First run: start from whatever the game is already doing (player settings), not from made-up values.
-        CurrentWindowMode = (WindowMode)PlayerPrefs.GetInt(KeyWindowMode, (int)FromUnity(Screen.fullScreenMode));
-        ResolutionWidth = PlayerPrefs.GetInt(KeyWidth, Screen.currentResolution.width);
-        ResolutionHeight = PlayerPrefs.GetInt(KeyHeight, Screen.currentResolution.height);
-        QualityLevel = Mathf.Clamp(PlayerPrefs.GetInt(KeyQuality, QualitySettings.GetQualityLevel()), 0, QualitySettings.names.Length - 1);
-        VSync = PlayerPrefs.GetInt(KeyVSync, QualitySettings.vSyncCount > 0 ? 1 : 0) == 1;
+        CurrentWindowMode = (WindowMode)SettingsStore.GetInt(KeyWindowMode, (int)FromUnity(Screen.fullScreenMode));
+        ResolutionWidth = SettingsStore.GetInt(KeyWidth, Screen.currentResolution.width);
+        ResolutionHeight = SettingsStore.GetInt(KeyHeight, Screen.currentResolution.height);
+        QualityLevel = Mathf.Clamp(SettingsStore.GetInt(KeyQuality, QualitySettings.GetQualityLevel()), 0, QualitySettings.names.Length - 1);
+        VSync = SettingsStore.GetInt(KeyVSync, QualitySettings.vSyncCount > 0 ? 1 : 0) == 1;
 
-        mouseSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(KeySensitivity, cfg != null ? cfg.defaultMouseSensitivity : 1f),
+        mouseSensitivity = Mathf.Clamp(SettingsStore.GetFloat(KeySensitivity, cfg != null ? cfg.defaultMouseSensitivity : 1f),
             MinMouseSensitivity, MaxMouseSensitivity);
 
-        MasterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMaster, cfg != null ? cfg.defaultMasterVolume : 1f));
-        MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMusic, cfg != null ? cfg.defaultMusicVolume : 1f));
-        SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeySfx, cfg != null ? cfg.defaultSfxVolume : 1f));
+        MasterVolume = Mathf.Clamp01(SettingsStore.GetFloat(KeyMaster, cfg != null ? cfg.defaultMasterVolume : 1f));
+        MusicVolume = Mathf.Clamp01(SettingsStore.GetFloat(KeyMusic, cfg != null ? cfg.defaultMusicVolume : 1f));
+        SfxVolume = Mathf.Clamp01(SettingsStore.GetFloat(KeySfx, cfg != null ? cfg.defaultSfxVolume : 1f));
 
-        CurrentLanguage = (Language)Mathf.Clamp(PlayerPrefs.GetInt(KeyLanguage, 0), 0, Enum.GetValues(typeof(Language)).Length - 1);
+        CurrentLanguage = (Language)Mathf.Clamp(SettingsStore.GetInt(KeyLanguage, 0), 0, Enum.GetValues(typeof(Language)).Length - 1);
     }
 
-    /// <summary>Writes the settings to disk. Set* only stage them in PlayerPrefs.</summary>
-    public static void Save() => PlayerPrefs.Save();
+    /// <summary>Writes the settings to disk (Settings.es3). Set* only change them in memory.</summary>
+    public static void Save() => SettingsStore.Save();
 
     // ---------------- Setters (apply immediately) ----------------
 
@@ -154,7 +154,7 @@ public static class GameSettings
     {
         EnsureLoaded();
         CurrentWindowMode = mode;
-        PlayerPrefs.SetInt(KeyWindowMode, (int)mode);
+        SettingsStore.SetInt(KeyWindowMode, (int)mode);
         ApplyScreen();
     }
 
@@ -163,8 +163,8 @@ public static class GameSettings
         EnsureLoaded();
         ResolutionWidth = width;
         ResolutionHeight = height;
-        PlayerPrefs.SetInt(KeyWidth, width);
-        PlayerPrefs.SetInt(KeyHeight, height);
+        SettingsStore.SetInt(KeyWidth, width);
+        SettingsStore.SetInt(KeyHeight, height);
         ApplyScreen();
     }
 
@@ -172,7 +172,7 @@ public static class GameSettings
     {
         EnsureLoaded();
         QualityLevel = Mathf.Clamp(level, 0, QualitySettings.names.Length - 1);
-        PlayerPrefs.SetInt(KeyQuality, QualityLevel);
+        SettingsStore.SetInt(KeyQuality, QualityLevel);
         ApplyQuality();
     }
 
@@ -180,7 +180,7 @@ public static class GameSettings
     {
         EnsureLoaded();
         VSync = on;
-        PlayerPrefs.SetInt(KeyVSync, on ? 1 : 0);
+        SettingsStore.SetInt(KeyVSync, on ? 1 : 0);
         QualitySettings.vSyncCount = on ? 1 : 0;
     }
 
@@ -188,7 +188,7 @@ public static class GameSettings
     {
         EnsureLoaded();
         mouseSensitivity = Mathf.Clamp(value, MinMouseSensitivity, MaxMouseSensitivity);
-        PlayerPrefs.SetFloat(KeySensitivity, mouseSensitivity);
+        SettingsStore.SetFloat(KeySensitivity, mouseSensitivity);
     }
 
     /// <param name="value">0-1 (slider position; converted to decibels for the mixer).</param>
@@ -198,9 +198,9 @@ public static class GameSettings
         value = Mathf.Clamp01(value);
         switch (channel)
         {
-            case VolumeChannel.Master: MasterVolume = value; PlayerPrefs.SetFloat(KeyMaster, value); break;
-            case VolumeChannel.Music: MusicVolume = value; PlayerPrefs.SetFloat(KeyMusic, value); break;
-            case VolumeChannel.Sfx: SfxVolume = value; PlayerPrefs.SetFloat(KeySfx, value); break;
+            case VolumeChannel.Master: MasterVolume = value; SettingsStore.SetFloat(KeyMaster, value); break;
+            case VolumeChannel.Music: MusicVolume = value; SettingsStore.SetFloat(KeyMusic, value); break;
+            case VolumeChannel.Sfx: SfxVolume = value; SettingsStore.SetFloat(KeySfx, value); break;
         }
         ApplyVolume(channel);
     }
@@ -221,7 +221,7 @@ public static class GameSettings
         EnsureLoaded();
         if (CurrentLanguage == language) return;
         CurrentLanguage = language;
-        PlayerPrefs.SetInt(KeyLanguage, (int)language);
+        SettingsStore.SetInt(KeyLanguage, (int)language);
         LanguageChanged?.Invoke(language);
     }
 

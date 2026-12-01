@@ -165,12 +165,7 @@ public class BrewingStationUI : MonoBehaviour
     /// <summary>The meal's picture (dominant smell + tier, or plain), its topping and fork (only with a modifier) and name ("Shiny Cake": its power + dominant smell).</summary>
     private void ApplyVisuals(MealInstance meal)
     {
-        if (visualConfig == null) return;
-
-        meal.icon = visualConfig.GetMealIcon(meal.hasDominantScent, meal.dominantScent, meal.tier);
-        meal.topping = visualConfig.GetTopping(meal.modifierType, meal.affectedFamily, meal.tier);
-        meal.fork = visualConfig.GetFork(meal.modifierType, meal.tier);
-        meal.displayName = visualConfig.GetMealName(meal.modifierType, meal.hasDominantScent, meal.dominantScent);
+        if (visualConfig != null) visualConfig.ApplyTo(meal);
     }
 
     private void RefreshIngredientGrid()

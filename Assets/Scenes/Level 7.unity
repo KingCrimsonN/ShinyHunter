@@ -895,9 +895,10 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1258945220}
+  - {fileID: 814998882}
   - {fileID: 736593493}
+  - {fileID: 813697208}
   - {fileID: 1846515193}
-  - {fileID: 1022070132}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &88468531
@@ -1635,7 +1636,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1880519160141096066, guid: aaf9ade364c62254ab8cb842884ef839, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.00037743893
+      value: 0.0009282259
       objectReference: {fileID: 0}
     - target: {fileID: 1889623823342551210, guid: aaf9ade364c62254ab8cb842884ef839, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2495,7 +2496,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6080235927285067839, guid: aaf9ade364c62254ab8cb842884ef839, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00013839551
+      value: 0.00089945184
       objectReference: {fileID: 0}
     - target: {fileID: 6092585102186075743, guid: aaf9ade364c62254ab8cb842884ef839, type: 3}
       propertyPath: m_AnchorMax.y
@@ -9709,7 +9710,7 @@ GameObject:
   - component: {fileID: 736593493}
   - component: {fileID: 736593492}
   m_Layer: 0
-  m_Name: Spawner (1)
+  m_Name: Spawner Aliens
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9737,15 +9738,15 @@ MonoBehaviour:
   - prefab: {fileID: 1706621603144406033, guid: 58cdff24c91c2834dbb0a2f427fadda9, type: 3}
     weight: 0
   - prefab: {fileID: 1706621603144406033, guid: 530b34518ff5ff3409f536794e6f4538, type: 3}
-    weight: 0.01
+    weight: 0
   - prefab: {fileID: 389122531314925588, guid: 5289da56553872c44b65ce03f1851651, type: 3}
-    weight: 0.25
+    weight: 0.3
   - prefab: {fileID: 389122531314925588, guid: 31da36cdb2d3ca944a64731eaba92b03, type: 3}
-    weight: 0.05
+    weight: 0
   - prefab: {fileID: 389122531314925588, guid: 31dda2ad16eab1047b5a5b279353d071, type: 3}
     weight: 0
   - prefab: {fileID: 389122531314925588, guid: adac9e9b3f13d674b973dcca7d6bd589, type: 3}
-    weight: 0
+    weight: 0.1
   areaRadius: 19.6
   snapToNavMesh: 1
   populationCap: 25
@@ -10596,6 +10597,142 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0.049999952, y: 6.5278635, z: -0.18000007}
   m_TimeToStationary: 0.5
+--- !u!1 &813697207
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 813697208}
+  - component: {fileID: 813697209}
+  m_Layer: 0
+  m_Name: Spawner Aliens (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &813697208
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 813697207}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -31.5, y: 2.42, z: -27.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 86241637}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &813697209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 813697207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0104419ca3f640841b39edd0a82dc04e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Spawner
+  spawnableCreatures:
+  - prefab: {fileID: 389122531314925588, guid: eecc0ae29b372744cbe752994d05017e, type: 3}
+    weight: 0
+  - prefab: {fileID: 389122531314925588, guid: a35c43ab4d68aec4bb3615af27892ab7, type: 3}
+    weight: 0
+  - prefab: {fileID: 4887625026067394377, guid: a8bcc9bd6017cb24398c2b9325539e95, type: 3}
+    weight: 0
+  - prefab: {fileID: 1706621603144406033, guid: 58cdff24c91c2834dbb0a2f427fadda9, type: 3}
+    weight: 0
+  - prefab: {fileID: 1706621603144406033, guid: 530b34518ff5ff3409f536794e6f4538, type: 3}
+    weight: 0
+  - prefab: {fileID: 389122531314925588, guid: 5289da56553872c44b65ce03f1851651, type: 3}
+    weight: 0.3
+  - prefab: {fileID: 389122531314925588, guid: 31da36cdb2d3ca944a64731eaba92b03, type: 3}
+    weight: 0
+  - prefab: {fileID: 389122531314925588, guid: 31dda2ad16eab1047b5a5b279353d071, type: 3}
+    weight: 0
+  - prefab: {fileID: 389122531314925588, guid: adac9e9b3f13d674b973dcca7d6bd589, type: 3}
+    weight: 0.1
+  areaRadius: 19.6
+  snapToNavMesh: 1
+  populationCap: 25
+  respawnDelay: 30
+  checkInterval: 2
+--- !u!1 &814998881
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 814998882}
+  - component: {fileID: 814998883}
+  m_Layer: 0
+  m_Name: Spawner Big (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &814998882
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 814998881}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 48.3, y: -0.4, z: 67.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 86241637}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &814998883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 814998881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0104419ca3f640841b39edd0a82dc04e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Spawner
+  spawnableCreatures:
+  - prefab: {fileID: 389122531314925588, guid: 1d2960c56245c4b41830066bef4ca8f5, type: 3}
+    weight: 0
+  - prefab: {fileID: 389122531314925588, guid: a35c43ab4d68aec4bb3615af27892ab7, type: 3}
+    weight: 0.4
+  - prefab: {fileID: 4887625026067394377, guid: a8bcc9bd6017cb24398c2b9325539e95, type: 3}
+    weight: 0.2
+  - prefab: {fileID: 1706621603144406033, guid: 58cdff24c91c2834dbb0a2f427fadda9, type: 3}
+    weight: 0
+  - prefab: {fileID: 1706621603144406033, guid: 530b34518ff5ff3409f536794e6f4538, type: 3}
+    weight: 0
+  - prefab: {fileID: 389122531314925588, guid: 5289da56553872c44b65ce03f1851651, type: 3}
+    weight: 0
+  - prefab: {fileID: 389122531314925588, guid: 31da36cdb2d3ca944a64731eaba92b03, type: 3}
+    weight: 0.1
+  - prefab: {fileID: 389122531314925588, guid: 31dda2ad16eab1047b5a5b279353d071, type: 3}
+    weight: 0.4
+  - prefab: {fileID: 389122531314925588, guid: adac9e9b3f13d674b973dcca7d6bd589, type: 3}
+    weight: 0.05
+  areaRadius: 24.2
+  snapToNavMesh: 1
+  populationCap: 15
+  respawnDelay: 30
+  checkInterval: 2
 --- !u!1001 &818277257
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13061,76 +13198,6 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0.050000012, y: 1.9388642, z: 0.029999971}
   m_TimeToStationary: 0.5
---- !u!1 &1022070130
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1022070132}
-  - component: {fileID: 1022070131}
-  m_Layer: 0
-  m_Name: Spawner (3)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1022070131
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1022070130}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0104419ca3f640841b39edd0a82dc04e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Spawner
-  spawnableCreatures:
-  - prefab: {fileID: 389122531314925588, guid: eecc0ae29b372744cbe752994d05017e, type: 3}
-    weight: 0.1
-  - prefab: {fileID: 389122531314925588, guid: a35c43ab4d68aec4bb3615af27892ab7, type: 3}
-    weight: 0.1
-  - prefab: {fileID: 4887625026067394377, guid: a8bcc9bd6017cb24398c2b9325539e95, type: 3}
-    weight: 0.1
-  - prefab: {fileID: 1706621603144406033, guid: 58cdff24c91c2834dbb0a2f427fadda9, type: 3}
-    weight: 0
-  - prefab: {fileID: 1706621603144406033, guid: 530b34518ff5ff3409f536794e6f4538, type: 3}
-    weight: 0.1
-  - prefab: {fileID: 389122531314925588, guid: 5289da56553872c44b65ce03f1851651, type: 3}
-    weight: 0.03
-  - prefab: {fileID: 389122531314925588, guid: 31da36cdb2d3ca944a64731eaba92b03, type: 3}
-    weight: 0.01
-  - prefab: {fileID: 389122531314925588, guid: 31dda2ad16eab1047b5a5b279353d071, type: 3}
-    weight: 0
-  - prefab: {fileID: 389122531314925588, guid: adac9e9b3f13d674b973dcca7d6bd589, type: 3}
-    weight: 0.03
-  - prefab: {fileID: 389122531314925588, guid: 1d2960c56245c4b41830066bef4ca8f5, type: 3}
-    weight: 0
-  areaRadius: 12.8
-  snapToNavMesh: 1
-  populationCap: 25
-  respawnDelay: 30
-  checkInterval: 2
---- !u!4 &1022070132
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1022070130}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 58.4, y: 4.72, z: 74.87}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 86241637}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1037013896
 GameObject:
   m_ObjectHideFlags: 0
@@ -14736,7 +14803,7 @@ GameObject:
   - component: {fileID: 1258945220}
   - component: {fileID: 1258945219}
   m_Layer: 0
-  m_Name: Spawner
+  m_Name: Spawner Big
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14758,24 +14825,24 @@ MonoBehaviour:
   - prefab: {fileID: 389122531314925588, guid: 1d2960c56245c4b41830066bef4ca8f5, type: 3}
     weight: 0
   - prefab: {fileID: 389122531314925588, guid: a35c43ab4d68aec4bb3615af27892ab7, type: 3}
-    weight: 0.35
+    weight: 0.4
   - prefab: {fileID: 4887625026067394377, guid: a8bcc9bd6017cb24398c2b9325539e95, type: 3}
     weight: 0.2
   - prefab: {fileID: 1706621603144406033, guid: 58cdff24c91c2834dbb0a2f427fadda9, type: 3}
-    weight: 0.05
+    weight: 0
   - prefab: {fileID: 1706621603144406033, guid: 530b34518ff5ff3409f536794e6f4538, type: 3}
-    weight: 0.1
+    weight: 0
   - prefab: {fileID: 389122531314925588, guid: 5289da56553872c44b65ce03f1851651, type: 3}
     weight: 0
   - prefab: {fileID: 389122531314925588, guid: 31da36cdb2d3ca944a64731eaba92b03, type: 3}
-    weight: 0
+    weight: 0.1
   - prefab: {fileID: 389122531314925588, guid: 31dda2ad16eab1047b5a5b279353d071, type: 3}
     weight: 0.4
   - prefab: {fileID: 389122531314925588, guid: adac9e9b3f13d674b973dcca7d6bd589, type: 3}
     weight: 0.05
-  areaRadius: 41.4
+  areaRadius: 39.01
   snapToNavMesh: 1
-  populationCap: 25
+  populationCap: 30
   respawnDelay: 30
   checkInterval: 2
 --- !u!4 &1258945220
@@ -14787,7 +14854,7 @@ Transform:
   m_GameObject: {fileID: 1258945218}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -39.1, y: -0.4, z: -5.5}
+  m_LocalPosition: {x: -29.5, y: -0.4, z: 26.9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -21339,7 +21406,7 @@ GameObject:
   - component: {fileID: 1846515193}
   - component: {fileID: 1846515192}
   m_Layer: 0
-  m_Name: Spawner (2)
+  m_Name: Spawner Candies
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21359,26 +21426,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Spawner
   spawnableCreatures:
   - prefab: {fileID: 389122531314925588, guid: eecc0ae29b372744cbe752994d05017e, type: 3}
-    weight: 0.1
+    weight: 0
   - prefab: {fileID: 389122531314925588, guid: a35c43ab4d68aec4bb3615af27892ab7, type: 3}
-    weight: 0.5
+    weight: 0
   - prefab: {fileID: 4887625026067394377, guid: a8bcc9bd6017cb24398c2b9325539e95, type: 3}
-    weight: 0.1
+    weight: 0
   - prefab: {fileID: 1706621603144406033, guid: 58cdff24c91c2834dbb0a2f427fadda9, type: 3}
-    weight: 0.05
+    weight: 0
   - prefab: {fileID: 1706621603144406033, guid: 530b34518ff5ff3409f536794e6f4538, type: 3}
-    weight: 0.1
+    weight: 0
   - prefab: {fileID: 389122531314925588, guid: 5289da56553872c44b65ce03f1851651, type: 3}
     weight: 0
   - prefab: {fileID: 389122531314925588, guid: 31da36cdb2d3ca944a64731eaba92b03, type: 3}
-    weight: 0.1
+    weight: 0.7
   - prefab: {fileID: 389122531314925588, guid: adac9e9b3f13d674b973dcca7d6bd589, type: 3}
-    weight: 0.01
+    weight: 0
   - prefab: {fileID: 389122531314925588, guid: 31dda2ad16eab1047b5a5b279353d071, type: 3}
-    weight: 0.4
-  areaRadius: 36.2
+    weight: 0
+  areaRadius: 9.95
   snapToNavMesh: 1
-  populationCap: 25
+  populationCap: 10
   respawnDelay: 30
   checkInterval: 2
 --- !u!4 &1846515193
@@ -21390,7 +21457,7 @@ Transform:
   m_GameObject: {fileID: 1846515191}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -27.8, y: 2.28, z: 61.7}
+  m_LocalPosition: {x: -25.02, y: 1.76, z: 78.94}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

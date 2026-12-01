@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 /// captures and "ever caught" for the run summary and CritterDex. Fires
 /// OnInventoryChanged so UI can react without polling.
 /// </summary>
-public class InventoryManager : MonoBehaviour
+public class InventoryManager : MonoBehaviour, ISaveable
 {
     public static InventoryManager Instance { get; private set; }
 
@@ -89,6 +89,7 @@ public class InventoryManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
+        SaveManager.Register(this);
     }
 
     private void OnDestroy()
@@ -96,7 +97,68 @@ public class InventoryManager : MonoBehaviour
         if (Instance != this) return;
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        SaveManager.Unregister(this);
         Instance = null;
+    }
+
+    // ---------------- Save (critters held + CritterDex progress) ----------------
+
+    [Serializable] public class CritterRecord { public int id; public string species; public CreatureData.Rarity rarity; public bool doubleYield; }
+    [Serializable] public class RarityRecord { public string species; public CreatureData.Rarity rarity; }
+
+    public string SaveKey => "Critters";
+
+    public void Save(SaveSection section)
+    {
+        var held = new List<CritterRecord>();
+        foreach (var c in critters)
+            if (c.species != null)
+                held.Add(new CritterRecord { id = c.id, species = SaveSection.Id(c.species), rarity = c.rarity, doubleYield = c.doubleYield });
+
+        section.Write("held", held);
+        section.Write("nextId", nextCritterId);
+        section.Write("dexSpecies", SaveSection.Ids(everCapturedSpecies));
+        section.Write("dexRarities", ToRecords(everCapturedRarities));
+        section.Write("dexNew", ToRecords(newInDex));
+    }
+
+    public void Load(SaveSection section)
+    {
+        critters.Clear();
+        foreach (var r in section.Read("held", new List<CritterRecord>()))
+        {
+            var species = SaveSection.Asset<CreatureData>(r.species);
+            if (species != null)
+                critters.Add(new CapturedCritter { id = r.id, species = species, rarity = r.rarity, doubleYield = r.doubleYield });
+        }
+        nextCritterId = Mathf.Max(section.Read("nextId", 1), critters.Count + 1);
+
+        everCapturedSpecies.Clear();
+        foreach (var species in SaveSection.Assets<CreatureData>(section.Read("dexSpecies", new List<string>())))
+            everCapturedSpecies.Add(species);
+        FromRecords(section.Read("dexRarities", new List<RarityRecord>()), everCapturedRarities);
+        FromRecords(section.Read("dexNew", new List<RarityRecord>()), newInDex);
+
+        OnInventoryChanged?.Invoke();
+        OnDexNewChanged?.Invoke();
+    }
+
+    private static List<RarityRecord> ToRecords(IEnumerable<(CreatureData species, CreatureData.Rarity rarity)> set)
+    {
+        var list = new List<RarityRecord>();
+        foreach (var (species, rarity) in set)
+            if (species != null) list.Add(new RarityRecord { species = SaveSection.Id(species), rarity = rarity });
+        return list;
+    }
+
+    private static void FromRecords(List<RarityRecord> records, HashSet<(CreatureData, CreatureData.Rarity)> into)
+    {
+        into.Clear();
+        foreach (var r in records)
+        {
+            var species = SaveSection.Asset<CreatureData>(r.species);
+            if (species != null) into.Add((species, r.rarity));
+        }
     }
 
     /// <summary>

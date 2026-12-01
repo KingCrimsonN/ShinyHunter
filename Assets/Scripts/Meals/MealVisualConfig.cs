@@ -40,6 +40,16 @@ public class MealVisualConfig : ScriptableObject
     public Sprite[] modifierIcons = new Sprite[7];
 
     /// <summary>The icon for a modifier type, or null if none is assigned (the row then just hides its icon).</summary>
+    /// <summary>Stamps a meal's picture, topping, fork and name from its stats - at brew time and again when a save is loaded (sprites aren't saved).</summary>
+    public void ApplyTo(MealInstance meal)
+    {
+        if (meal == null) return;
+        meal.icon = GetMealIcon(meal.hasDominantScent, meal.dominantScent, meal.tier);
+        meal.topping = GetTopping(meal.modifierType, meal.affectedFamily, meal.tier);
+        meal.fork = GetFork(meal.modifierType, meal.tier);
+        meal.displayName = GetMealName(meal.modifierType, meal.hasDominantScent, meal.dominantScent);
+    }
+
     public Sprite GetModifierIcon(MealModifierType type)
     {
         int index = (int)type;

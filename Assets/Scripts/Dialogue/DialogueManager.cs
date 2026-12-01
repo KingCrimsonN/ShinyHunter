@@ -17,7 +17,7 @@ using TMPro;
 /// re-triggering an interaction mid-conversation by disabling the Interactor
 /// component directly, not by changing its code.
 /// </summary>
-public class DialogueManager : MonoBehaviour
+public class DialogueManager : MonoBehaviour, ISaveable
 {
     public static DialogueManager Instance { get; private set; }
 
@@ -79,10 +79,9 @@ public class DialogueManager : MonoBehaviour
     private int lettersSinceBlip;
 
     /// <summary>
-    /// Every DialogueData the player has already started once this session -
+    /// Every DialogueData the player has already started in this save -
     /// decides startNode (first time) vs repeatNode (after). Kept here, not on
-    /// the shared DialogueData asset (CLAUDE.md #1). Not saved to disk: there
-    /// is no save system yet, so every new session replays introductions.
+    /// the shared DialogueData asset (CLAUDE.md #1). Saved with the slot (ISaveable below).
     /// </summary>
     private readonly HashSet<DialogueData> startedDialogues = new HashSet<DialogueData>();
 
@@ -96,6 +95,7 @@ public class DialogueManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        SaveManager.Register(this);
 
         if (popupRoot != null) popupRoot.SetActive(false);
         choiceButtonParent.gameObject.SetActive(false);
@@ -166,6 +166,24 @@ public class DialogueManager : MonoBehaviour
             if (isTyping) CompleteTypewriter();
             else AdvanceLine();
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) SaveManager.Unregister(this);
+    }
+
+    // ---------------- Save: which conversations already played their intro ----------------
+
+    public string SaveKey => "Dialogue";
+
+    public void Save(SaveSection section) => section.Write("started", SaveSection.Ids(startedDialogues));
+
+    public void Load(SaveSection section)
+    {
+        startedDialogues.Clear();
+        foreach (var data in SaveSection.Assets<DialogueData>(section.Read("started", new List<string>())))
+            startedDialogues.Add(data);
     }
 
     /// <summary>True if this conversation has already been started once - the next StartDialogue will use its repeatNode (if it has one).</summary>

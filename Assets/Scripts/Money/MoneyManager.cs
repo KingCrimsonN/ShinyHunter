@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class MoneyManager : MonoBehaviour
+public class MoneyManager : MonoBehaviour, ISaveable
 {
     [SerializeField] private int startingMoney = 0;
     private int currentMoney;
@@ -22,6 +22,22 @@ public class MoneyManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         currentMoney = startingMoney;
+        SaveManager.Register(this);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) SaveManager.Unregister(this);
+    }
+
+    public string SaveKey => "Money";
+
+    public void Save(SaveSection section) => section.Write("amount", currentMoney);
+
+    public void Load(SaveSection section)
+    {
+        currentMoney = Mathf.Max(0, section.Read("amount", startingMoney));
+        OnMoneyChanged?.Invoke();
     }
 
     public int GetCurrentMoney()

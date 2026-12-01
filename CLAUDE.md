@@ -28,6 +28,7 @@ decision log).
 - `Spawning/` — weighted creature spawners
 - `World/` — world-grid travel: `SceneExit`, `ScenePlayerSpawns`, `PlayerSpawnPoint`
 - `Settings/` — player settings: static `GameSettings` (PlayerPrefs), `GameSettingsConfig` (Resources), `SettingsMenuUI` panel
+- `Save/` — save slots (Easy Save 3): `ISaveable` sections, persistent `SaveManager`, static `SaveSystem` (slot files, menu hand-off), `SaveAssetDatabase` (asset IDs), slot-menu UI
 - `CaptureMinigame/`, `CreatureTransform/`, `Dialogue/`, `Shop/`, `Meals/`,
   `RunSummary/`, `CritterDex/`, `UI/` — feature systems, each roughly
   self-contained
@@ -119,6 +120,15 @@ decision log).
 10. **Balance numbers live in config `ScriptableObject`s**, not hardcoded
     constants — `MealCalculationConfig` is the biggest example. Tune there,
     not in code.
+
+11. **Saving: implement `ISaveable`, never save asset references.** Any new
+    persistent state goes in a manager that implements `ISaveable`
+    (`SaveKey` + `Save`/`Load` of plain data), registers with
+    `SaveManager.Register(this)` in `Awake` after the singleton check, and
+    unregisters in `OnDestroy`. ScriptableObject references are written as
+    IDs (`SaveSection.Id` / `SaveSection.Asset<T>`), which come from the
+    auto-built `SaveAssetDatabase`. `Load` runs on a fresh session and must
+    raise the manager's change events.
 
 ## Known simplifications / things to revisit
 

@@ -14,7 +14,7 @@ using UnityEngine;
 /// the currently-selected slot number is what's equipped (same convention
 /// most survival/hotbar games use).
 /// </summary>
-public class ToolInventoryManager : MonoBehaviour
+public class ToolInventoryManager : MonoBehaviour, ISaveable
 {
     public static ToolInventoryManager Instance { get; private set; }
 
@@ -62,6 +62,7 @@ public class ToolInventoryManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        SaveManager.Register(this);
 
         slots = new ToolSlot[capacity];
         for (int i = 0; i < capacity; i++)
@@ -229,6 +230,50 @@ public class ToolInventoryManager : MonoBehaviour
     /// the caller - e.g. a shop purchase would abort after the money was
     /// spent, skipping its own display update. The exception is still logged.
     /// </summary>
+    private void OnDestroy()
+    {
+        if (Instance == this) SaveManager.Unregister(this);
+    }
+
+    // ---------------- Save ----------------
+
+    /// <summary>One slot: tool ID + count. Empty slots are saved too (empty ID), so the layout and hotbar positions survive.</summary>
+    [Serializable] public class SlotRecord { public string tool; public int count; }
+
+    public string SaveKey => "Tools";
+
+    public void Save(SaveSection section)
+    {
+        var records = new List<SlotRecord>(slots.Length);
+        foreach (var slot in slots)
+            records.Add(slot.data != null && slot.count > 0
+                ? new SlotRecord { tool = SaveSection.Id(slot.data), count = slot.count }
+                : new SlotRecord { tool = string.Empty, count = 0 });
+
+        section.Write("slots", records);
+        section.Write("equipped", equippedIndex);
+    }
+
+    public void Load(SaveSection section)
+    {
+        // The saved slots REPLACE the new-game loadout (startingTools).
+        for (int i = 0; i < slots.Length; i++) slots[i] = new ToolSlot();
+
+        var records = section.Read("slots", new List<SlotRecord>());
+        for (int i = 0; i < records.Count && i < slots.Length; i++)
+        {
+            var tool = string.IsNullOrEmpty(records[i].tool) ? null : SaveSection.Asset<ToolData>(records[i].tool);
+            if (tool == null || records[i].count <= 0) continue;
+            slots[i].data = tool;
+            slots[i].count = records[i].count;
+        }
+
+        equippedIndex = Mathf.Clamp(section.Read("equipped", 0), 0, Mathf.Max(0, equipCapacity - 1));
+
+        RaiseInventoryChanged();
+        OnEquippedChanged?.Invoke(equippedIndex);
+    }
+
     private void RaiseInventoryChanged()
     {
         if (OnInventoryChanged == null) return;

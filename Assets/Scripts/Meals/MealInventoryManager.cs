@@ -13,7 +13,7 @@ using UnityEngine;
 /// baseCapacity would need to become keyed by scene name - flagging this as
 /// the natural extension point, not built now since only one hub exists.
 /// </summary>
-public class MealInventoryManager : MonoBehaviour
+public class MealInventoryManager : MonoBehaviour, ISaveable
 {
     public static MealInventoryManager Instance { get; private set; }
 
@@ -44,6 +44,81 @@ public class MealInventoryManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        SaveManager.Register(this);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) SaveManager.Unregister(this);
+    }
+
+    // ---------------- Save ----------------
+
+    /// <summary>A brewed meal's stats - everything but its sprites, which are re-derived on load (MealVisualConfig.ApplyTo).</summary>
+    [Serializable]
+    public class MealRecord
+    {
+        public string id;
+        public string displayName;
+        public int tier;
+        public List<string> ingredients = new List<string>();
+        public float timeSeconds;
+        public float[] scents;
+        public MealModifierType modifierType;
+        public float modifierPower;
+        public int modifierTier;
+        public IngredientFamily dominantFamily;
+        public ScentType dominantScent;
+        public bool hasDominantScent;
+        public IngredientFamily affectedFamily;
+    }
+
+    public string SaveKey => "Meals";
+
+    public void Save(SaveSection section)
+    {
+        var records = new List<MealRecord>();
+        foreach (var m in bowls)
+        {
+            if (m == null || m.isDefault) continue; // the default meal is never stored in a bowl
+            records.Add(new MealRecord
+            {
+                id = m.id, displayName = m.displayName, tier = m.tier,
+                ingredients = SaveSection.Ids(m.ingredients), timeSeconds = m.timeSeconds,
+                scents = m.scents != null ? (float[])m.scents.Clone() : new float[5],
+                modifierType = m.modifierType, modifierPower = m.modifierPower, modifierTier = m.modifierTier,
+                dominantFamily = m.dominantFamily, dominantScent = m.dominantScent, hasDominantScent = m.hasDominantScent,
+                affectedFamily = m.affectedFamily,
+            });
+        }
+        section.Write("bowls", records);
+        section.Write("sharedCapacity", sharedCapacity);
+    }
+
+    public void Load(SaveSection section)
+    {
+        sharedCapacity = Mathf.Max(0, section.Read("sharedCapacity", sharedCapacity));
+
+        var visuals = SaveAssetDatabase.Instance != null ? SaveAssetDatabase.Instance.mealVisualConfig : null;
+        bowls.Clear();
+        foreach (var r in section.Read("bowls", new List<MealRecord>()))
+        {
+            var meal = new MealInstance
+            {
+                id = string.IsNullOrEmpty(r.id) ? Guid.NewGuid().ToString() : r.id,
+                displayName = r.displayName, tier = r.tier,
+                ingredients = SaveSection.Assets<ResourceData>(r.ingredients), timeSeconds = r.timeSeconds,
+                scents = r.scents != null && r.scents.Length == 5 ? r.scents : new float[5],
+                modifierType = r.modifierType, modifierPower = r.modifierPower, modifierTier = r.modifierTier,
+                dominantFamily = r.dominantFamily, dominantScent = r.dominantScent, hasDominantScent = r.hasDominantScent,
+                affectedFamily = r.affectedFamily,
+            };
+            if (visuals != null) visuals.ApplyTo(meal);
+            else Debug.LogWarning("Save: SaveAssetDatabase has no MealVisualConfig - loaded meals have no pictures.");
+
+            if (bowls.Count < maxSlots) bowls.Add(meal); // never lose a saved meal to a smaller capacity - only to the hard slot limit
+        }
+        OnBowlsChanged?.Invoke();
     }
 
     public bool TryAddMeal(MealInstance meal)

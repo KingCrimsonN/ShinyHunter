@@ -15,7 +15,7 @@ using UnityEngine;
 /// class comment on ToolInventoryManager.SortSlots() for how the same idea
 /// applies to a fixed-slot inventory instead.
 /// </summary>
-public class ResourceInventoryManager : MonoBehaviour
+public class ResourceInventoryManager : MonoBehaviour, ISaveable
 {
     public static ResourceInventoryManager Instance { get; private set; }
 
@@ -36,6 +36,42 @@ public class ResourceInventoryManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        SaveManager.Register(this);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) SaveManager.Unregister(this);
+    }
+
+    // ---------------- Save ----------------
+
+    /// <summary>One ingredient type + count, in display order.</summary>
+    [Serializable] public class StackRecord { public string resource; public int count; }
+
+    public string SaveKey => "Ingredients";
+
+    public void Save(SaveSection section)
+    {
+        var records = new List<StackRecord>();
+        foreach (var data in orderedKeys)
+            if (counts.TryGetValue(data, out int count) && count > 0)
+                records.Add(new StackRecord { resource = SaveSection.Id(data), count = count });
+        section.Write("stacks", records);
+    }
+
+    public void Load(SaveSection section)
+    {
+        counts.Clear();
+        orderedKeys.Clear();
+        foreach (var r in section.Read("stacks", new List<StackRecord>()))
+        {
+            var data = SaveSection.Asset<ResourceData>(r.resource);
+            if (data == null || r.count <= 0 || counts.ContainsKey(data)) continue;
+            counts[data] = r.count;
+            orderedKeys.Add(data);
+        }
+        OnInventoryChanged?.Invoke();
     }
 
     public void AddResource(ResourceData data, int amount = 1)

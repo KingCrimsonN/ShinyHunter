@@ -932,7 +932,7 @@ namespace VTabs.Libs
 
             }
 
-                        public static GlobalID GetForPrefabStageObject(Object o)
+            public static GlobalID GetForPrefabStageObject(Object o)
             {
                 if (UnityEditor.SceneManagement.StageUtility.GetCurrentStage() is not UnityEditor.SceneManagement.PrefabStage prefabStage)
                 {
@@ -1027,6 +1027,378 @@ namespace VTabs.Libs
         #region Editor
 
 #if UNITY_EDITOR
+
+        public static class EditorUtils
+        {
+
+            // public static void OpenFolder(string path)
+            // {
+            //     var folder = AssetDatabase.LoadAssetAtPath(path, typeof(Object));
+
+            //     var t = typeof(Editor).Assembly.GetType("UnityEditor.ProjectBrowser");
+            //     var w = (EditorWindow)t.GetField("s_LastInteractedProjectBrowser").GetValue(null);
+
+            //     var m_ListAreaState = t.GetField("m_ListAreaState", maxBindingFlags).GetValue(w);
+
+            //     m_ListAreaState.GetType().GetField("m_SelectedInstanceIDs").SetValue(m_ListAreaState, new List<int> { folder.GetInstanceID() });
+
+            //     t.GetMethod("OpenSelectedFolders", maxBindingFlags).Invoke(null, null);
+
+            // }
+
+            public static void PingObject(Object o, bool select = false, bool focusProjectWindow = true)
+            {
+                if (select)
+                {
+                    Selection.activeObject = null;
+                    Selection.activeObject = o;
+                }
+                if (focusProjectWindow) EditorUtility.FocusProjectWindow();
+                EditorGUIUtility.PingObject(o);
+
+            }
+            public static void PingObject(string guid, bool select = false, bool focusProjectWindow = true) => PingObject(AssetDatabase.LoadAssetAtPath<Object>(guid.ToPath()));
+
+            public static EditorWindow OpenObjectPicker<T>(Object obj = null, bool allowSceneObjects = false, string searchFilter = "", int controlID = 0) where T : Object
+            {
+                EditorGUIUtility.ShowObjectPicker<T>(obj, allowSceneObjects, searchFilter, controlID);
+
+                return Resources.FindObjectsOfTypeAll(typeof(Editor).Assembly.GetType("UnityEditor.ObjectSelector")).FirstOrDefault() as EditorWindow;
+
+            }
+            public static EditorWindow OpenColorPicker(System.Action<Color> colorChangedCallback, Color color, bool showAlpha = true, bool hdr = false)
+            {
+#if UNITY_6000_3_OR_NEWER
+                typeof(Editor).Assembly.GetType("UnityEditor.ColorPicker").InvokeMethod("Show", colorChangedCallback, color, showAlpha, hdr, false);
+#else
+                typeof(Editor).Assembly.GetType("UnityEditor.ColorPicker").InvokeMethod("Show", colorChangedCallback, color, showAlpha, hdr);
+#endif
+
+                return typeof(Editor).Assembly.GetType("UnityEditor.ColorPicker").GetPropertyValue<EditorWindow>("instance");
+
+            }
+
+
+
+            public static bool CheckUnityVersion(string versionQuery)
+            {
+                if (versionQueryCache.TryGetValue(versionQuery, out var cachedResult)) return cachedResult;
+
+                if (versionQuery.Any(r => r.IsLetter() && !versionQuery.EndsWith(" or older") && !versionQuery.EndsWith(" or newer"))) throw new System.ArgumentException("Invalid unity version query");
+
+
+
+
+                var curVersion = new string(Application.unityVersion.TakeWhile(r => !r.IsLetter()).ToArray());
+
+                var curMajor = int.Parse(curVersion.Split('.')[0]);
+                var curMinor = int.Parse(curVersion.Split('.')[1]);
+                var curPatch = int.Parse(curVersion.Split('.')[2]);
+
+
+
+
+
+                var givenVersion = new string(versionQuery.TakeWhile(r => !r.IsWhitespace()).ToArray());
+
+                var isMinorGiven = givenVersion.Count(r => r == '.') >= 1;
+                var isPatchGiven = givenVersion.Count(r => r == '.') >= 2;
+
+                var givenMajor = int.Parse(givenVersion.Split('.')[0]);
+                var givenMinor = isMinorGiven ? int.Parse(givenVersion.Split('.')[1]) : 0;
+                var givenPatch = isPatchGiven ? int.Parse(givenVersion.Split('.')[2]) : 0;
+
+
+
+
+
+
+                var curVersionCanBeNewer = versionQuery.Contains("or newer");
+                var curVersionCanBeOlder = versionQuery.Contains("or older");
+
+
+                if (curMajor > givenMajor) return versionQueryCache[versionQuery] = curVersionCanBeNewer;
+                if (curMajor < givenMajor) return versionQueryCache[versionQuery] = curVersionCanBeOlder;
+
+                if (!isMinorGiven) return versionQueryCache[versionQuery] = true;
+
+
+                if (curMinor > givenMinor) return versionQueryCache[versionQuery] = curVersionCanBeNewer;
+                if (curMinor < givenMinor) return versionQueryCache[versionQuery] = curVersionCanBeOlder;
+
+                if (!isPatchGiven) return versionQueryCache[versionQuery] = true;
+
+
+                if (curPatch > givenPatch) return versionQueryCache[versionQuery] = curVersionCanBeNewer;
+                if (curPatch < givenPatch) return versionQueryCache[versionQuery] = curVersionCanBeOlder;
+
+                return versionQueryCache[versionQuery] = true;
+
+
+
+
+                // query examples:
+                // 
+                // "2022.3.5 or newer"
+                // "2022.3.5 or older"
+                // "2022.3 or older"
+                // "2022.3"
+                // "2022"
+
+            }
+
+            static Dictionary<string, bool> versionQueryCache = new();
+
+
+
+            public static void SetSymbolDefinedInAsmdef(string asmdefName, string symbol, bool defined)
+            {
+                var isDefined = IsSymbolDefinedInAsmdef(asmdefName, symbol);
+                var shouldBeDefined = defined;
+
+                if (shouldBeDefined && !isDefined)
+                    DefineSymbolInAsmdef(asmdefName, symbol);
+
+                if (!shouldBeDefined && isDefined)
+                    UndefineSymbolInAsmdef(asmdefName, symbol);
+
+            }
+            public static bool IsSymbolDefinedInAsmdef(string asmdefName, string symbol)
+            {
+                var path = AssetDatabase.FindAssets("t: asmdef " + asmdefName, null).First().ToPath();
+                var importer = AssetImporter.GetAtPath(path);
+
+                var editorType = typeof(Editor).Assembly.GetType("UnityEditor.AssemblyDefinitionImporterInspector");
+                var editor = Editor.CreateEditor(importer, editorType);
+
+                var state = editor.GetFieldValue<Object[]>("m_ExtraDataTargets").First();
+
+
+                var definesList = state.GetFieldValue<IList>("versionDefines");
+                var isSymbolDefined = Enumerable.Range(0, definesList.Count).Any(i => definesList[i].GetFieldValue<string>("define") == symbol);
+
+
+                Object.DestroyImmediate(editor);
+
+                return isSymbolDefined;
+
+            }
+
+            static void DefineSymbolInAsmdef(string asmdefName, string symbol)
+            {
+                var path = AssetDatabase.FindAssets("t: asmdef " + asmdefName, null).First().ToPath();
+                var importer = AssetImporter.GetAtPath(path);
+
+                var editorType = typeof(Editor).Assembly.GetType("UnityEditor.AssemblyDefinitionImporterInspector");
+                var editor = Editor.CreateEditor(importer, editorType);
+
+                var state = editor.GetFieldValue<Object[]>("m_ExtraDataTargets").First();
+
+
+                var definesList = state.GetFieldValue<IList>("versionDefines");
+
+                var defineType = definesList.GetType().GenericTypeArguments[0];
+                var newDefine = System.Activator.CreateInstance(defineType);
+
+                newDefine.SetFieldValue("name", "Unity");
+                newDefine.SetFieldValue("define", symbol);
+
+                definesList.Add(newDefine);
+
+
+                editor.InvokeMethod("Apply");
+
+                Object.DestroyImmediate(editor);
+
+            }
+            static void UndefineSymbolInAsmdef(string asmdefName, string symbol)
+            {
+                var path = AssetDatabase.FindAssets("t: asmdef " + asmdefName, null).First().ToPath();
+                var importer = AssetImporter.GetAtPath(path);
+
+                var editorType = typeof(Editor).Assembly.GetType("UnityEditor.AssemblyDefinitionImporterInspector");
+                var editor = Editor.CreateEditor(importer, editorType);
+
+                var state = editor.GetFieldValue<Object[]>("m_ExtraDataTargets").First();
+
+
+                var definesList = state.GetFieldValue<IList>("versionDefines");
+
+                var defineIndex = Enumerable.Range(0, definesList.Count).First(i => definesList[i].GetFieldValue<string>("define") == symbol);
+
+                definesList.RemoveAt(defineIndex);
+
+
+                editor.InvokeMethod("Apply");
+
+                Object.DestroyImmediate(editor);
+
+            }
+
+
+
+
+            public static int GetCurrendUndoGroupIndex()
+            {
+                var args = new object[] { _dummyList, 0 };
+
+                typeof(Undo).GetMethodInfo("GetRecords", typeof(List<string>), typeof(int).MakeByRefType())
+                            .Invoke(null, args);
+
+
+                return (int)args[1];
+
+            }
+
+            static List<string> _dummyList = new();
+
+
+
+
+
+            public static void Hide(string path)
+            {
+                if (IsHidden(path)) return;
+
+                if (File.Exists(path))
+                    File.Move(path, path + "~");
+
+
+                path += ".meta";
+                if (File.Exists(path))
+                    File.Move(path, path + "~");
+            }
+            public static void Unhide(string path)
+            {
+                if (!IsHidden(path)) return;
+                if (path.EndsWith("~")) path = path.Substring(0, path.Length - 1);
+
+                if (File.Exists(path + "~"))
+                    File.Move(path + "~", path);
+
+                path += ".meta";
+                if (File.Exists(path + "~"))
+                    File.Move(path + "~", path);
+            }
+            public static bool IsHidden(string path) => path.EndsWith("~") || File.Exists(path + "~");
+
+
+            public static void CopyDirectoryDeep(string sourcePath, string destinationPath)
+            {
+                CopyDirectoryRecursively(sourcePath, destinationPath);
+
+                var metas = GetFilesRecursively(destinationPath, (f) => f.EndsWith(".meta"));
+                var guidTable = new List<(string originalGuid, string newGuid)>();
+
+                foreach (string meta in metas)
+                {
+                    StreamReader file = new(meta);
+                    file.ReadLine();
+                    string guidLine = file.ReadLine();
+                    file.Close();
+                    string originalGuid = guidLine.Substring(6, guidLine.Length - 6);
+                    string newGuid = GUID.Generate().ToString().Replace("-", "");
+                    guidTable.Add((originalGuid, newGuid));
+                }
+
+                var allFiles = GetFilesRecursively(destinationPath);
+
+                foreach (string fileToModify in allFiles)
+                {
+                    string content = File.ReadAllText(fileToModify);
+
+                    foreach (var guidPair in guidTable)
+                    {
+                        content = content.Replace(guidPair.originalGuid, guidPair.newGuid);
+                    }
+
+                    File.WriteAllText(fileToModify, content);
+                }
+
+                AssetDatabase.Refresh();
+            }
+
+            private static void CopyDirectoryRecursively(string sourceDirName, string destDirName)
+            {
+                DirectoryInfo dir = new(sourceDirName);
+
+                DirectoryInfo[] dirs = dir.GetDirectories();
+
+                if (!Directory.Exists(destDirName))
+                {
+                    Directory.CreateDirectory(destDirName);
+                }
+
+                FileInfo[] files = dir.GetFiles();
+                foreach (FileInfo file in files)
+                {
+                    string temppath = Path.Combine(destDirName, file.Name);
+                    file.CopyTo(temppath, false);
+                }
+
+                foreach (DirectoryInfo subdir in dirs)
+                {
+                    string temppath = Path.Combine(destDirName, subdir.Name);
+                    CopyDirectoryRecursively(subdir.FullName, temppath);
+                }
+            }
+
+            private static List<string> GetFilesRecursively(string path, System.Func<string, bool> criteria = null, List<string> files = null)
+            {
+                if (files == null)
+                {
+                    files = new List<string>();
+                }
+
+                files.AddRange(Directory.GetFiles(path).Where(f => criteria == null || criteria(f)));
+
+                foreach (string directory in Directory.GetDirectories(path))
+                {
+                    GetFilesRecursively(directory, criteria, files);
+                }
+
+                return files;
+            }
+
+
+
+
+
+            public static System.Action toCallNextUpdate = null;
+            public static System.Action toCallNextUpdateEarly = null;
+
+            static void Update()
+            {
+                toCallNextUpdate?.Invoke();
+                toCallNextUpdate = null;
+            }
+            static void UpdateEarly()
+            {
+                toCallNextUpdateEarly?.Invoke();
+                toCallNextUpdateEarly = null;
+            }
+
+
+            [InitializeOnLoadMethod]
+            static void Init()
+            {
+                EditorApplication.update -= Update;
+                EditorApplication.update += Update;
+
+                EditorApplication.update -= UpdateEarly;
+                EditorApplication.update = UpdateEarly + EditorApplication.update;
+
+            }
+
+
+
+
+
+
+            // for non-extension methods
+
+        }
+
 
 
         public static class EditorPrefsCached
@@ -1594,8 +1966,20 @@ namespace VTabs.Libs
 
         public static WrappedEvent Wrap(this Event e) => new(e);
 
-        public static WrappedEvent curEvent => _curEvent ??= typeof(Event).GetFieldValue<Event>("s_Current").Wrap();
+        public static WrappedEvent curEvent
+        {
+            get
+            {
+#if UNITY_6000_7_OR_NEWER
+                return _curEvent ??= t_EventIMGUIBindings.GetFieldValue<Event>("s_Current").Wrap();
+#else
+                return _curEvent ??= typeof(Event).GetFieldValue<Event>("s_Current").Wrap();
+#endif
+            }
+        }
         static WrappedEvent _curEvent;
+
+        static Type t_EventIMGUIBindings = typeof(GUIUtility).Assembly.GetType("UnityEngine.EventIMGUIBindings");
 
 
 

@@ -1703,3 +1703,214 @@ so it can line up with the Attack animation's strike frame after the wind-up. Th
 An attack interrupted before the hit (stunned, lost aggro, a MovesWhenUnseen critter frozen and released) never lands.
 The red hurt flash now fires once, with the hit - it used to be re-triggered every frame of the attack, holding the
 screen red for the whole attack.
+
+## CritterDex: family pop-up + hover badge, scent icons/colors, page numbers
+
+- **Family pop-up** reuses `CritterDexIngredientPopupUI` (the scene's Family Popup already carried it) through a new
+  text-only `ShowText`, which only sets Description Text. Clicking the family badge toggles it; it closes on every
+  page change. Text = `CritterFrames.familyDescriptions` (placeholder wording).
+- **Hover badge:** `SetFamilyFrame` writes the family's focus sprite (`CritterFrames.familyBadgesHover`) into the
+  badge Button's highlighted/pressed sprites (Sprite Swap transition), per page. Selected is left empty, so the
+  badge doesn't stay focused after a click.
+- **Scents:** loved/hated each show their scent's icon (`favoriteScentIcons` / `hatedScentIcons`) and their name in
+  `scentColors` (defaults sampled from the icon art: Sweet B24E75, Fresh 02B1A0, Putrid 615D4D, Metallic 931E34,
+  Marine 415FBA). Empty/undiscovered pages fall back to the prefab's own icon and text color.
+- **Page number** (`CritterDexUI.pageNumberText`): the index shows `indexPageLabel` ("I"), critter pages their dex
+  number as "00" (01, 02...), matching the mock-ups.
+All dex art/colors live on the `CritterFrames` asset; the sprites were assigned there directly.
+
+## Capture popup; Auntie refuses her meal; run-end lock
+
+- **Capture popup** (`CapturePopupUI` on the Overlay's CapturePopup): `InventoryManager.AddCreature` now fires a
+  static `OnCritterCaptured` with species, rarity, double-yield and `firstOfRarity` (= first time that species was
+  caught at THAT rarity, from `everCapturedRarities`, so a Shining Appy is NEW even after Normal ones). Static so the
+  persistent Overlay can subscribe in Awake regardless of manager wake order; Awake/OnDestroy (not OnEnable) because
+  the popup deactivates itself between toasts. It slides in from wherever it's placed in the prefab, starting just
+  past the left screen edge (measured each time, since the name resizes the layout). Captures queue.
+- **Default meal refusal:** the default (Auntie's) meal is still the only choice when you own no bowls, but picking it
+  while holding any ingredient (`ResourceInventoryManager.HasAnyResources`) closes the popup and plays
+  `AuntieRefusalData` (camera turns to Auntie) instead of starting the expedition. Only ingredients count, not held
+  critters.
+- **Death bug** (dying in the capture wheel / on a loading screen left the player free): several causes.
+  `PlayerHealth.Die()` was empty, and the run ended only through the time dial's `OnHealthChanged` handler, so a
+  hidden dial meant no end at all. A doll still in flight could start a wheel after the summary opened, whose end
+  unfroze the player. A transition's fade-in `Unfreeze()` also fired under a summary opened mid-transition. Fixes:
+  `Die()` now ends the run. The summary freezes with `PlayerStateManager.LockForRunEnd`, which makes `Unfreeze()` a
+  no-op until the summary releases it right before the hub transition (it's also cleared on arriving in the hub).
+  `BeginCapture` refuses once the run is over. The clock and damage pause during scene transitions, so you can't die
+  behind a loading screen.
+
+## Playtest tweaks: freeze delay, staged Capture Power, cauldron sorting
+
+- `MovesWhenUnseen.freezeDelay`: seconds a watched critter keeps moving before it freezes (default 0 = the old
+  instant freeze). The sprite animator is simply disabled on freeze, so it stops on whatever walk frame it reached -
+  mid-step, as intended for the Chasenut.
+- Capture Power's head-start is staged (`CaptureMinigameController.AutoBreakRoutine`): the wheel opens on hold
+  (needle, timer, input, barrier orbit all wait), `autoBreakDelay` later each barrier breaks with
+  `CaptureHitAreaUI.PlayBreakFocus` (pop + flash) and the hit sound, `autoBreakInterval` apart, then play starts.
+  It used to break them instantly on open, which was easy to miss.
+- Cauldron sorting buttons (Stats / Family / Rarity) call one-off reorders on `ResourceInventoryManager`, like the
+  existing rarity sort, so the order is shared with the tablet's ingredient inventory. Stats = grouped by each
+  ingredient's strongest scent (ScentType order), strongest first.
+
+## Time-linked lights; head-start vignette
+
+- `ExpeditionTimeLight` (World/): put on any Light in an expedition scene. During the last `dimSeconds` (30) of the
+  run it eases (curve) from its editor intensity/colour to `endIntensity` x intensity and `endColor`, hitting the end
+  look exactly at zero time. It polls `PlayerHealth.currentHealth` each frame instead of subscribing, so wake order
+  doesn't matter and Chrono Power time brightens it back up. Optional `alsoDimAmbient` scales RenderSettings ambient
+  too (use on one light per scene).
+- Capture Power head-start: the nails (attempt icons) are hidden while it plays and pop back in when play starts.
+  An optional full-screen `breakVignette` Graphic fades in for it and out after it. Both are reset in EndMinigame,
+  so a forced end mid head-start can't leave them hidden/visible.
+
+## Shiny particles (per the particles README)
+
+- One prefab for all shiny rarities, `FX/Shiny/ShinyFX.prefab`, GENERATED by `Tools > ShinyHunt > Build Shiny FX Prefab`
+  (`ShinyFXBuilder`). It's built by code because hand-writing ParticleSystem YAML isn't practical and the numbers
+  stay readable and rebuildable. Rebuilding overwrites hand tweaks (there's a confirm).
+- `ShinyEffects` (on the prefab root): `Setup(rarity)` enables that rarity's Constant group only; its Spawn burst
+  plays the first time the player sees the critter (on screen, within `seenDistance`, line of sight). A burst at
+  spawn time would almost always be missed. The trigger can be switched to OnSpawn/Never. Optional per-rarity sound.
+- `CreatureAI` keeps the existing `shinyParticles` field: it's still toggled on for non-Normal rarities, and if the
+  object has a `ShinyEffects` it also gets `Setup`. So the old SparkleAreaYellow still works until it's swapped.
+- Random colours = random sprite from `shiny__stars.png` (Texture Sheet Animation, Sprites mode, random start
+  frame). Behind/front layering uses local Z (Billboard turns +Z to the camera): flash/glow/rays at -Z, so the
+  sprite covers them; big star at +Z. Hierarchy scaling, so effects scale with `CreatureData.size`.
+- Flash/glow/rays reuse Epic Toon FX textures (glow1, lightray1) through duplicated materials in
+  `FX/Shiny/Materials`. The star materials are the same ETFX material with the shiny textures swapped in, so
+  everything uses the particle shader the old sparkles already render with.
+
+## Capture wheel: break particles and the result reveal
+
+- Break particles: `CaptureMinigameController.breakParticlesPrefab` is instantiated under `hitAreaParent` at the
+  broken barrier's middle angle (`CaptureHitAreaUI.MidAngle`) x `breakParticlesRadius`, rotated so local up points
+  outward (`alignBreakParticles`). Both player hits and Capture Power breaks spawn it. Instances are destroyed after
+  `fxLifetime` or when the wheel closes.
+- The capture canvas ("Gameplay UI Canvas") is Screen Space - Overlay, and plain ParticleSystems don't draw over an
+  Overlay canvas. The particle prefabs need a UI-particle renderer (e.g. the UI Particle package's `UIParticle`
+  component on their root) or the canvas must become Screen Space - Camera. The code only positions/plays them in the
+  canvas' local space, so it works either way.
+- Result reveal: the result is ROLLED when the wheel ends (`RollResult`, same chance formula as before) but APPLIED
+  only after the reveal (`CloseMinigame` -> new `ICapturable.ResolveCapture(bool)`). Applying it first would have
+  destroyed the critter, played its world capture particles and slid in the capture popup behind the wheel, all
+  unseen. `TryCapture(float)` now just rolls and calls `ResolveCapture`.
+- `IsRunning` stays true through the reveal, so `ForceEndMinigame` (death / run end) still works mid-reveal: it
+  resolves with the already-rolled result. The success/fail sound plays at the reveal moment (or at close if force-ended).
+- Chosen fix: UI Particle (`com.coffee.ui-particle`, git URL pinned to 4.14.2 in Packages/manifest.json; actively
+  maintained, has Unity 6.x fixes). Since 4.2 it does NOT support built-in shaders, so the ETFX-based particle
+  materials (built-in legacy particle shader) can't be used on capture-screen particles. Use
+  `FX/Shiny/Materials/ShinyStars_UI` (UI/Default, alpha blend), or the package's UI/Additive shader for additive
+  looks. World-space critter particles keep their original materials.
+- The reveal also shrinks away the needle and the needle marks on the doll. The needle's Animator is disabled during
+  the reveal (re-enabled on close) so its clips can't write the scale back over the tween.
+
+## Settings menu
+
+- `GameSettings` is a static class rather than another persistent singleton: settings must work in every scene
+  (main menu has no GameManagers; pressing Play from a level must still apply them) and hold no scene refs. It
+  loads/applies itself via `RuntimeInitializeOnLoadMethod`; statics are reset in SubsystemRegistration for
+  disabled domain reload. Mixer references can't live on a static class, so they're in
+  `Resources/GameSettingsConfig.asset` (also the balance-style defaults, per convention 10).
+- Settings apply immediately (no Apply/Revert). PlayerPrefs.Save only on panel close / app quit, not per slider tick.
+- First run takes the window mode, resolution, quality and VSync the game already has, so it doesn't override
+  Player Settings with made-up defaults. Quality is applied before VSync because changing the quality level resets
+  `vSyncCount`.
+- Window modes: Fullscreen = exclusive, Borderless = FullScreenWindow, Windowed. Resolution list = distinct
+  sizes from `Screen.resolutions` (refresh rates merged), biggest first.
+- Mouse sensitivity is a multiplier on `FirstPersonController.mouseSensitivity` (1 = as designed), so the designed
+  base stays tunable separately.
+- Volumes: slider 0-1 -> dB via 20*log10 (0 -> -80 dB), set through exposed mixer parameters. AudioMixer.SetFloat
+  can be ignored before the first frame, so audio is applied again from a hidden one-shot object's Start.
+- Found during the reconciliation: the three mixers were independent (Music/SoundFX not routed into Master), had no
+  exposed parameters, and only the level scenes' music used Music.mixer - the SFX AudioSource prefab and the Hub
+  music had no output group. Routed Music/SoundFX into Master and exposed the volumes; the AudioSource outputs
+  are set in the Editor.
+- Language is saved and has a `LanguageChanged` event, but nothing is translated yet.
+- AudioSources created or configured in code get their Output from `GameSettings.SfxGroup` / `MusicGroup` (the
+  mixer's Master group, found via the config). `CreatureAudio` uses SfxGroup unless its `outputGroup` override is
+  set - it's added to critters at runtime by CreatureAI, so an Inspector-only field would be empty on most of them.
+
+## Target marker, ballistic doll throw, dex "new" badges
+
+- Target marker moved from the doll to the STICK: `PlayerCapture` owns a `TargetLockMarker` and feeds it the exact
+  target its swing would hit (same `CreatureTargeting.TryFind(hitRange, hitRadius)`), every frame while active. So
+  it means "a click now hits this", whatever tool is held. A small camera-facing sprite (soft dot if none set),
+  constant screen size, pops in / fades out; no red/yellow/green states. The old LineRenderer ring
+  (`CaptureTargetIndicator`) is deleted; its `CaptureTargetState` enum now lives in VoodooDoll.cs (only the doll's
+  own Classify uses it).
+- Doll throw is ballistic (`ThrownDoll`, added at runtime to the projectile prefab - Rigidbody + sphere collider
+  added if missing, player colliders ignored). At a critter: the arc is COMPUTED (p0 + v0 t + g t^2/2, v0 solved
+  to land on the critter; T from the arc height, T = sqrt(8h/g)) and bent toward the critter if it drifts - so
+  colliders on the way can't ruin a good throw. On arrival it asks the doll whether it caught (same rule as
+  before: alive + stunned -> BeginCapture/consume). If not - or with no target at all - it becomes a real physics
+  body (gravity, bounces, rolls), lies there for `missedDollLifetime`, then shrinks away. A doll whose thrower was
+  destroyed mid-flight just counts as a miss.
+- The doll visual is a camera-facing sprite, so the "tumble" is a roll around the view axis; ThrownDoll disables
+  the prefab's Billboard and does the facing itself. Rigidbody rotation is frozen (rotation is purely visual).
+- Dex "new": `InventoryManager.newInDex` = (species, rarity) caught for the first time and not looked at yet.
+  Showing that rarity on its dex page clears it (`MarkSeenInDex`); a page opens on its rarest new rarity so the new
+  thing is what you see. Static `OnDexNewChanged` for the Overlay (Notes tab `CritterDexNewIndicator`) and the grid.
+  Not saved anywhere yet - like the rest of InventoryManager, it lasts for the play session.
+
+## Dialogue sounds (typing "voice")
+
+- Undertale/Celeste-style: the typewriter plays a short blip as letters appear (every `lettersPerBlip` letters;
+  spaces/punctuation silent and not counted; counter resets per line so each line starts with one). Random clip +
+  random pitch in `pitchRange` per blip. Skipping the typewriter plays nothing more.
+- Voice is per speaker (`DialogueData.voice`) with a `defaultVoice` on DialogueManager as fallback, so every NPC
+  can sound different without per-node setup.
+- DialogueManager adds its own two 2D AudioSources (blips / one-shots) routed to `GameSettings.SfxGroup` instead
+  of SoundFXManager: that spawns a GameObject per sound, too heavy at 20+ blips a second. Each blip Stops the
+  previous one - overlapping blips at fast text speeds turn to mush.
+- Optional `sentencePause`/`commaPause` (default 0) give the typing a speaking rhythm.
+
+## Playtest tweaks: refusal voice, dex keys, inventory tabs, knockback
+
+- `AuntieRefusalData` is its own DialogueData, so it had no voice (voice is per DialogueData). Copied Auntie's voice
+  into it. Any other DialogueData for the same speaker needs the same voice.
+- Dex page turning via the Input System (first use of it in the project; Active Input Handling is "Both"):
+  `CritterDexUI` has optional `InputActionReference`s for previous/next/index; empty = built-in actions with keyboard
+  + gamepad bindings (arrows/A/D, W/Up/Backspace for the index, D-pad, shoulders). Asset actions are borrowed (never
+  disabled/disposed); built-in ones are owned. Enabled only while the dex page is open (OnEnable/OnDisable).
+- Inventory tabs stacked because nothing owned "which tab is visible": opening the tablet only turned Creatures on,
+  leaving a previously opened Tools/Resources panel on, and T toggled the Tools panel by itself (also re-locking the
+  cursor inside the tablet). Now `UIManager.ShowInventoryTab` shows exactly one; opening the tablet / the inventory
+  page always lands on Creatures; T asks UIManager to switch tabs and does nothing unless the inventory is open.
+  The existing tab buttons' OnClick wiring still works; `ShowCreaturesTab/ShowToolsTab/ShowResourcesTab` are single-call
+  replacements.
+- Aggressive critter hit (not stunned) -> pushed `hitKnockbackDistance` (1.5 m) away over `hitKnockbackDuration`,
+  eased out, on top of the existing stagger. Ground: NavMeshAgent.Move (stays on the NavMesh); flying: direct move
+  that stops at obstacles. With attackRange 1.5 + 1.5 m it ends past the stick's 2.5 m reach, so hits can't be
+  chained. The stunning hit doesn't push (it has to stay capturable). Skipped while a behaviour is in control.
+- Critter attack lands -> `CreatureAI.KnockBackPlayer` -> `FirstPersonController.ApplyKnockback`: horizontal shove
+  added to movement and decayed exponentially (`knockbackDamping`), plus a small hop through normal gravity. Cleared
+  when the controller is disabled (frozen), so it isn't saved up. Also on the Climber's pounce.
+
+## Save system
+
+- Easy Save 3 for I/O/serialization, our own structure on top: `ISaveable` per manager (its own section of the slot
+  file), one persistent `SaveManager` that only orchestrates, static `SaveSystem` for anything the main menu needs
+  (no managers exist there). Registration is static so wake order doesn't matter.
+- Saves never contain UnityEngine.Object references. Easy Save CAN save them through its reference manager, but
+  that ties saves to scene objects/prefab instances and breaks across our persistent-singleton scenes. Instead:
+  asset GUIDs via `SaveAssetDatabase`, auto-built by the editor (Play mode / build), so new content needs no setup
+  and renaming/moving assets doesn't break saves. A missing ID (deleted content) is skipped with a warning.
+- Meal sprites aren't saved; `MealVisualConfig.ApplyTo` re-derives them on load (same method brewing uses), so art
+  changes reach old saves.
+- Loading relies on GameSession's "fresh session" design: the menu always starts a brand-new set of managers, so a
+  load only APPLIES saved data onto the new-game state - no reset logic. New game = load nothing.
+- Each save writes a whole new ES3File (no stale keys from removed sections), keeps the previous file as a backup,
+  and Easy Save writes via a temp file + swap. One failing section logs and doesn't block the others.
+- Autosave when arriving at the Hub from an expedition, one frame late so hub-arrival handlers (run end etc.) have
+  run. Also on leaving the game from the Hub (main menu / quit), so hub purchases aren't lost - toggle
+  `saveWhenLeavingFromHub`. Never mid-expedition: quitting a run returns you to the last hub save.
+- New Game takes the first EMPTY slot (interpretation of "the latest slot"); with all 3 full it opens the slot menu
+  to pick one to overwrite (suggests the least recently played). The slot is written immediately so it's claimed.
+- Settings are global, not per slot: moved from PlayerPrefs to `Settings.es3` (`SettingsStore`), with PlayerPrefs
+  read as a fallback once so existing settings carry over.
+- Play time counts unscaled time while a slot is active (tablet pause still counts; the menu doesn't).
+- Not saved (run-only state): PlayerHealth/expedition time, the active expedition meal, per-run capture counts.
+  Dialogue "already started" IS saved (otherwise intros replay every load).
+- Without the menu (Play from a scene in the editor) there's no slot and nothing is saved, unless
+  `SaveManager.slotWithoutMenu` is set.

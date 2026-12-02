@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 /// captures and "ever caught" for the run summary and CritterDex. Fires
 /// OnInventoryChanged so UI can react without polling.
 /// </summary>
-public class InventoryManager : MonoBehaviour
+public class InventoryManager : MonoBehaviour, ISaveable
 {
     public static InventoryManager Instance { get; private set; }
 
@@ -48,7 +48,35 @@ public class InventoryManager : MonoBehaviour
     /// <summary>Species that became "ever captured" for the first time during the CURRENT run - cleared by ResetRunTracking().</summary>
     private readonly HashSet<CreatureData> newSpeciesThisRun = new HashSet<CreatureData>();
 
+    /// <summary>
+    /// (species, rarity) caught for the first time and not yet looked at in the
+    /// CritterDex - drives the "new" badges (dex grid entry, rarity button,
+    /// tablet Notes tab). Cleared per entry by MarkSeenInDex when its page shows that rarity.
+    /// </summary>
+    private readonly HashSet<(CreatureData species, CreatureData.Rarity rarity)> newInDex =
+        new HashSet<(CreatureData, CreatureData.Rarity)>();
+
     public event Action OnInventoryChanged;
+
+    /// <summary>Something became new, or was seen, in the CritterDex. Static so Overlay UI can subscribe before this manager wakes.</summary>
+    public static event Action OnDexNewChanged;
+
+    /// <summary>What CapturePopupUI shows for one capture.</summary>
+    public struct CaptureInfo
+    {
+        public CreatureData species;
+        public CreatureData.Rarity rarity;
+        public bool doubleYield;
+        /// <summary>First time EVER this species was caught at THIS rarity (a Shining one is new even if Normal ones were caught before).</summary>
+        public bool firstOfRarity;
+    }
+
+    /// <summary>
+    /// Fired by AddCreature - i.e. on every capture (captures are the only way
+    /// critters are added). Static so UI on the persistent Overlay can
+    /// subscribe without caring whether this manager has woken up yet.
+    /// </summary>
+    public static event Action<CaptureInfo> OnCritterCaptured;
 
     private void Awake()
     {
@@ -61,6 +89,7 @@ public class InventoryManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
+        SaveManager.Register(this);
     }
 
     private void OnDestroy()
@@ -68,7 +97,68 @@ public class InventoryManager : MonoBehaviour
         if (Instance != this) return;
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        SaveManager.Unregister(this);
         Instance = null;
+    }
+
+    // ---------------- Save (critters held + CritterDex progress) ----------------
+
+    [Serializable] public class CritterRecord { public int id; public string species; public CreatureData.Rarity rarity; public bool doubleYield; }
+    [Serializable] public class RarityRecord { public string species; public CreatureData.Rarity rarity; }
+
+    public string SaveKey => "Critters";
+
+    public void Save(SaveSection section)
+    {
+        var held = new List<CritterRecord>();
+        foreach (var c in critters)
+            if (c.species != null)
+                held.Add(new CritterRecord { id = c.id, species = SaveSection.Id(c.species), rarity = c.rarity, doubleYield = c.doubleYield });
+
+        section.Write("held", held);
+        section.Write("nextId", nextCritterId);
+        section.Write("dexSpecies", SaveSection.Ids(everCapturedSpecies));
+        section.Write("dexRarities", ToRecords(everCapturedRarities));
+        section.Write("dexNew", ToRecords(newInDex));
+    }
+
+    public void Load(SaveSection section)
+    {
+        critters.Clear();
+        foreach (var r in section.Read("held", new List<CritterRecord>()))
+        {
+            var species = SaveSection.Asset<CreatureData>(r.species);
+            if (species != null)
+                critters.Add(new CapturedCritter { id = r.id, species = species, rarity = r.rarity, doubleYield = r.doubleYield });
+        }
+        nextCritterId = Mathf.Max(section.Read("nextId", 1), critters.Count + 1);
+
+        everCapturedSpecies.Clear();
+        foreach (var species in SaveSection.Assets<CreatureData>(section.Read("dexSpecies", new List<string>())))
+            everCapturedSpecies.Add(species);
+        FromRecords(section.Read("dexRarities", new List<RarityRecord>()), everCapturedRarities);
+        FromRecords(section.Read("dexNew", new List<RarityRecord>()), newInDex);
+
+        OnInventoryChanged?.Invoke();
+        OnDexNewChanged?.Invoke();
+    }
+
+    private static List<RarityRecord> ToRecords(IEnumerable<(CreatureData species, CreatureData.Rarity rarity)> set)
+    {
+        var list = new List<RarityRecord>();
+        foreach (var (species, rarity) in set)
+            if (species != null) list.Add(new RarityRecord { species = SaveSection.Id(species), rarity = rarity });
+        return list;
+    }
+
+    private static void FromRecords(List<RarityRecord> records, HashSet<(CreatureData, CreatureData.Rarity)> into)
+    {
+        into.Clear();
+        foreach (var r in records)
+        {
+            var species = SaveSection.Asset<CreatureData>(r.species);
+            if (species != null) into.Add((species, r.rarity));
+        }
     }
 
     /// <summary>
@@ -125,9 +215,40 @@ public class InventoryManager : MonoBehaviour
             everCapturedSpecies.Add(species);
             newSpeciesThisRun.Add(species);
         }
-        everCapturedRarities.Add(key);
+        bool firstOfRarity = everCapturedRarities.Add(key); // Add = false if already there
+        if (firstOfRarity) newInDex.Add(key);
 
         OnInventoryChanged?.Invoke();
+        if (firstOfRarity) OnDexNewChanged?.Invoke();
+        OnCritterCaptured?.Invoke(new CaptureInfo
+        {
+            species = species,
+            rarity = rarity,
+            doubleYield = doubleYield,
+            firstOfRarity = firstOfRarity,
+        });
+    }
+
+    // ---------------- CritterDex "new" badges ----------------
+
+    /// <summary>This species was caught at this rarity for the first time and hasn't been looked at in the dex yet.</summary>
+    public bool IsNewInDex(CreatureData species, CreatureData.Rarity rarity) => newInDex.Contains((species, rarity));
+
+    /// <summary>Any rarity of this species is new in the dex.</summary>
+    public bool IsNewInDex(CreatureData species)
+    {
+        foreach (var entry in newInDex)
+            if (entry.species == species) return true;
+        return false;
+    }
+
+    /// <summary>Anything at all is new in the dex (the tablet's Notes tab badge).</summary>
+    public bool HasAnyNewInDex => newInDex.Count > 0;
+
+    /// <summary>The dex showed this species at this rarity - its "new" badge goes away.</summary>
+    public void MarkSeenInDex(CreatureData species, CreatureData.Rarity rarity)
+    {
+        if (newInDex.Remove((species, rarity))) OnDexNewChanged?.Invoke();
     }
 
     /// <summary>Call when a new expedition/run begins, so this-run stats (grid, "new species", etc.) start fresh.</summary>
@@ -192,6 +313,13 @@ public class InventoryManager : MonoBehaviour
         foreach (var c in critters)
             if (c.species == species) total++;
         return total;
+    }
+
+    /// <summary> Is the inventory empty?
+    /// </summary>
+    public bool IsEmpty()
+    {
+        return critters.Count == 0;
     }
 
     /// <summary>True if this species has EVER been captured at any rarity - survives every unit later being transformed away. What the CritterDex should check for "is this species unlocked" instead of GetTotalCount.</summary>

@@ -1334,7 +1334,11 @@ namespace VHierarchy
 
         static void RepaintOnAlt() // Update 
         {
+#if UNITY_6000_7_OR_NEWER
+            var lastEvent = t_EventIMGUIBindings.GetFieldValue<Event>("s_Current");
+#else
             var lastEvent = typeof(Event).GetFieldValue<Event>("s_Current");
+#endif
 
             if (lastEvent.alt != wasAlt)
                 if (EditorWindow.mouseOverWindow is EditorWindow hoveredWindow)
@@ -1872,6 +1876,7 @@ namespace VHierarchy
         static Type t_HostView = typeof(Editor).Assembly.GetType("UnityEditor.HostView");
         static Type t_EditorWindowDelegate = t_HostView.GetNestedType("EditorWindowDelegate", maxBindingFlags);
         static Type t_Unsupported = typeof(Editor).Assembly.GetType("UnityEditor.Unsupported");
+        static Type t_EventIMGUIBindings = typeof(GUIUtility).Assembly.GetType("UnityEngine.EventIMGUIBindings");
 
         static Type t_VTabs = Type.GetType("VTabs.VTabs") ?? Type.GetType("VTabs.VTabs, VTabs, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null");
         static Type t_VFavorites = Type.GetType("VFavorites.VFavorites") ?? Type.GetType("VFavorites.VFavorites, VFavorites, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null");
@@ -1889,7 +1894,7 @@ namespace VHierarchy
 
 
 
-        public const string version = "2.1.11";
+        public const string version = "2.1.12";
 
     }
 

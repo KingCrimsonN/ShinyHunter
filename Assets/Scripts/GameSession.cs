@@ -22,12 +22,18 @@ public static class GameSession
         // The tablet freezes the game with timeScale 0 - the menu must not inherit that.
         Time.timeScale = 1f;
 
+        // Leaving from the hub keeps hub-only changes (purchases, brewing); mid-expedition nothing is saved.
+        if (SaveManager.Instance != null) SaveManager.Instance.OnSessionEnding();
+
         DestroyPersistentRoots();
         SceneManager.LoadScene(SceneNames.MainMenu);
     }
 
     public static void Quit()
     {
+        if (SaveManager.Instance != null) SaveManager.Instance.OnSessionEnding();
+        SettingsStore.Save();
+
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else

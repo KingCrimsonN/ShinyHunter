@@ -33,6 +33,8 @@ public class MealInstance
 
     /// <summary>Optional name to show (e.g. "Auntie's Meal"). Brewed meals leave this empty - see MealDisplayUtil.FormatName.</summary>
     public string displayName;
+    /// <summary>Translates displayName, which stays English (it's saved). Set together with it; null = shown as it is.</summary>
+    [NonSerialized] public TextLinks nameLinks;
 
     /// <summary>1-4, from the meal's time (MealCalculationConfig.GetMealTier). Picks its art.</summary>
     public int tier = 1;

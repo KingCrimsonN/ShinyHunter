@@ -19,9 +19,9 @@ public class ResourceInventoryEntryUI : MonoBehaviour, IPointerEnterHandler, IPo
     public void Set(ResourceData data, int count)
     {
         if (icon != null) icon.sprite = data.icon;
-        if (nameText != null) nameText.text = data.resourceName;
+        if (nameText != null) nameText.text = data.DisplayName;
         if (countText != null) countText.text = "x" + count;
-        description = data.description;
+        description = data.DisplayDescription;
         if (rarityBadge != null) rarityBadge.Set(data);
     }
 

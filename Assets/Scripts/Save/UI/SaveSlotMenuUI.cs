@@ -38,6 +38,8 @@ public class SaveSlotMenuUI : MonoBehaviour
     [SerializeField] private string loadTitle = "Saved Games";
     [SerializeField] private string newGameTitle = "Choose a Slot";
 
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
+
     [Header("Overwrite prompt (New Game on a taken slot)")]
     [Tooltip("Shown on top of the slots. Give it a full-screen background Image so the rows behind can't be clicked.")]
     [SerializeField] private GameObject overwritePrompt;
@@ -93,7 +95,7 @@ public class SaveSlotMenuUI : MonoBehaviour
         if (hideWhileOpen != null) hideWhileOpen.SetActive(false);
         Root.SetActive(true);
         if (overwritePrompt != null) overwritePrompt.SetActive(false);
-        if (titleText != null) titleText.text = mode == Mode.Load ? loadTitle : newGameTitle;
+        if (titleText != null) titleText.text = textLinks.Get(mode == Mode.Load ? loadTitle : newGameTitle);
 
         RefreshInfos();
         selectedSlot = DefaultSlot();
@@ -230,7 +232,7 @@ public class SaveSlotMenuUI : MonoBehaviour
             return;
         }
 
-        if (overwriteText != null) overwriteText.text = string.Format(overwriteFormat, SaveSystem.SlotName(selectedSlot));
+        if (overwriteText != null) overwriteText.text = string.Format(textLinks.Get(overwriteFormat), SaveSystem.SlotName(selectedSlot));
         overwritePrompt.SetActive(true);
         MenuNavigation.Modal = overwritePrompt;
         MenuNavigation.Focus(overwriteCancelButton); // the safe answer has the focus

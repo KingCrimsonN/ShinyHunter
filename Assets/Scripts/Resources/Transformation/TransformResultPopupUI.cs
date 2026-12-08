@@ -49,7 +49,7 @@ public class TransformResultPopupUI : MonoBehaviour
 
             if (entryPrefab != null)
             {
-                foreach (var grant in granted.OrderByDescending(g => (int)g.Key.rarity).ThenBy(g => g.Key.resourceName))
+                foreach (var grant in granted.OrderByDescending(g => (int)g.Key.rarity).ThenBy(g => g.Key.DisplayName))
                     Instantiate(entryPrefab, gridParent).Set(grant.Key, grant.Value);
             }
         }

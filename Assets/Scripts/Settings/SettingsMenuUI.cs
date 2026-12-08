@@ -43,6 +43,7 @@ public class SettingsMenuUI : MonoBehaviour
     [SerializeField] private TMP_Dropdown windowModeDropdown;
     [Tooltip("Labels for GameSettings.WindowMode, in order: Fullscreen (exclusive), Borderless, Windowed.")]
     [SerializeField] private string[] windowModeLabels = { "Fullscreen", "Borderless", "Windowed" };
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
     [SerializeField] private TMP_Dropdown resolutionDropdown;
     [SerializeField] private TMP_Dropdown qualityDropdown;
     [SerializeField] private Toggle vSyncToggle;
@@ -204,10 +205,7 @@ public class SettingsMenuUI : MonoBehaviour
         initialized = true;
 
         if (windowModeDropdown != null)
-        {
-            SetOptions(windowModeDropdown, windowModeLabels);
             windowModeDropdown.onValueChanged.AddListener(i => GameSettings.SetWindowMode((GameSettings.WindowMode)i));
-        }
 
         if (resolutionDropdown != null)
         {
@@ -222,10 +220,7 @@ public class SettingsMenuUI : MonoBehaviour
         }
 
         if (qualityDropdown != null)
-        {
-            SetOptions(qualityDropdown, QualitySettings.names);
             qualityDropdown.onValueChanged.AddListener(GameSettings.SetQualityLevel);
-        }
 
         if (vSyncToggle != null)
             vSyncToggle.onValueChanged.AddListener(GameSettings.SetVSync);
@@ -287,6 +282,10 @@ public class SettingsMenuUI : MonoBehaviour
     private void RefreshValues()
     {
         if (!initialized) return;
+
+        // Every time, not once: the language may have changed since.
+        if (windowModeDropdown != null) SetOptions(windowModeDropdown, System.Array.ConvertAll(windowModeLabels, textLinks.Get));
+        if (qualityDropdown != null) SetOptions(qualityDropdown, GameTexts.QualityLevels());
 
         if (windowModeDropdown != null) SetDropdown(windowModeDropdown, (int)GameSettings.CurrentWindowMode);
         if (resolutionDropdown != null)

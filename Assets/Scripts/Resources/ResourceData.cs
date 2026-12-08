@@ -14,6 +14,12 @@ public class ResourceData : ScriptableObject
     public Sprite icon;
     [TextArea] public string description;
 
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
+
+    /// <summary>The texts above in the current language - for anything shown to the player.</summary>
+    public string DisplayName => textLinks.Get(resourceName);
+    public string DisplayDescription => textLinks.Get(description);
+
     [Tooltip("Which creature rarity this resource is extracted from. Should match the CreatureData.resources slot it's assigned to.")]
     public CreatureData.Rarity rarity = CreatureData.Rarity.Normal;
 

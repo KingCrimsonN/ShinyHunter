@@ -45,7 +45,7 @@ public static class SaveSystem
 
     public static ES3Settings SlotSettings(int slot) => new ES3Settings(SlotPath(slot));
 
-    public static string SlotName(int slot) => $"Save Slot {slot + 1}";
+    public static string SlotName(int slot) => GameTexts.SaveSlot(slot);
 
     public static bool IsValidSlot(int slot) => slot >= 0 && slot < SlotCount;
 

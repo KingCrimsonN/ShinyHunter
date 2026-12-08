@@ -29,7 +29,7 @@ decision log).
 - `World/` — world-grid travel: `SceneExit`, `ScenePlayerSpawns`, `PlayerSpawnPoint`
 - `Settings/` — player settings: static `GameSettings` (PlayerPrefs), `GameSettingsConfig` (Resources), `SettingsMenuUI` panel
 - `Save/` — save slots (Easy Save 3): `ISaveable` sections, persistent `SaveManager`, static `SaveSystem` (slot files, menu hand-off), `SaveAssetDatabase` (asset IDs), slot-menu UI
-- `Localization/Editor/` — tool that collects the game's text into the Localization package's tables (`Assets/Localization`); nothing reads the tables yet
+- `Localization/` — Unity Localization package glue: `TextLinks`, `GameTexts` (texts used by code), and the Editor tools that fill and link the tables in `Assets/Localization`
 - `CaptureMinigame/`, `CreatureTransform/`, `Dialogue/`, `Shop/`, `Meals/`,
   `RunSummary/`, `CritterDex/`, `UI/` — feature systems, each roughly
   self-contained
@@ -130,6 +130,12 @@ decision log).
     IDs (`SaveSection.Id` / `SaveSection.Asset<T>`), which come from the
     auto-built `SaveAssetDatabase`. `Load` runs on a fresh session and must
     raise the manager's change events.
+
+12. **Player-facing text is never typed in code or read raw.** Texts shown by
+    code go in `GameTexts`; data is shown through `DisplayName`,
+    `DisplayDescription`, `GetLine`... (they use the hidden `TextLinks`). A new
+    text field needs a `textLinks` field on its class and a line in
+    `LocalizationTextCollector`'s rules.
 
 ## Known simplifications / things to revisit
 

@@ -340,6 +340,8 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    public bool IsInteractionTextShown => interactionText != null && interactionText.gameObject.activeSelf;
+
     public void ShowInteractionText(string text)
     {
         if (interactionText != null)

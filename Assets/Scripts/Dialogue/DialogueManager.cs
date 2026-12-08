@@ -243,7 +243,7 @@ public class DialogueManager : MonoBehaviour, ISaveable
             npcIcon.sprite = data.npcIcon;
             npcIcon.enabled = data.npcIcon != null;
         }
-        if (npcNameText != null) npcNameText.text = data.npcName;
+        if (npcNameText != null) npcNameText.text = data.DisplayName;
 
         PlayerStateManager.Instance.Freeze();
 
@@ -282,7 +282,7 @@ public class DialogueManager : MonoBehaviour, ISaveable
         if (continueIndicator != null) continueIndicator.SetActive(false);
 
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
-        typingCoroutine = StartCoroutine(TypeLine(currentNode.lines[currentLineIndex]));
+        typingCoroutine = StartCoroutine(TypeLine(currentNode.GetLine(currentLineIndex)));
     }
 
     private void AdvanceLine()
@@ -318,7 +318,7 @@ public class DialogueManager : MonoBehaviour, ISaveable
             var button = Instantiate(choiceButtonPrefab, choiceButtonParent);
 
             var label = button.GetComponentInChildren<TMP_Text>();
-            if (label != null) label.text = choice.label;
+            if (label != null) label.text = currentNode.GetLabel(choice);
 
             button.onClick.AddListener(() => SelectChoice(choice));
             spawnedChoiceButtons.Add(button.gameObject);
@@ -423,7 +423,7 @@ public class DialogueManager : MonoBehaviour, ISaveable
 
         if (lineText != null && currentNode != null && currentLineIndex < currentNode.lines.Length)
         {
-            lineText.text = currentNode.lines[currentLineIndex];
+            lineText.text = currentNode.GetLine(currentLineIndex);
             lineText.maxVisibleCharacters = int.MaxValue;
         }
 

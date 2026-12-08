@@ -149,8 +149,8 @@ public class CritterDexIngredientPopupUI : MonoBehaviour
             icon.enabled = resource.icon != null;
         }
         if (rarityBadge != null) rarityBadge.Set(resource);
-        if (nameText != null) nameText.text = resource.resourceName;
-        if (descriptionText != null) descriptionText.text = resource.description;
+        if (nameText != null) nameText.text = resource.DisplayName;
+        if (descriptionText != null) descriptionText.text = resource.DisplayDescription;
 
         if (scentTexts != null)
         {

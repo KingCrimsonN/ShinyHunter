@@ -17,6 +17,14 @@ public class DialogueNodeData : ScriptableObject
 
     [Tooltip("Used ONLY if choices is empty: once all lines are shown, dialogue automatically continues here. Leave null to end the conversation after this node's lines.")]
     public DialogueNodeData defaultNextNode;
+
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
+
+    /// <summary>A line in the current language.</summary>
+    public string GetLine(int index) => textLinks.Get(lines[index]);
+
+    /// <summary>One of this node's choices in the current language.</summary>
+    public string GetLabel(DialogueChoice choice) => textLinks.Get(choice.label);
 }
 
 [System.Serializable]

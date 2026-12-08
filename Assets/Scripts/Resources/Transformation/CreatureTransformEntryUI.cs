@@ -49,7 +49,7 @@ public class CreatureTransformEntryUI : MonoBehaviour,
 
         var species = stack.Species;
         if (icon != null) icon.sprite = species.GetIcon(rarity);
-        if (nameText != null) nameText.text = species.creatureName;
+        if (nameText != null) nameText.text = species.DisplayName;
         // Individual tiles are always exactly one critter - no "x1" on every tile.
         if (countText != null) countText.text = stack.IsGroup ? "x" + stack.Count : string.Empty;
 

@@ -80,7 +80,7 @@ public class SaveSlotEntryUI : MonoBehaviour, UnityEngine.EventSystems.ISelectHa
         if (nameText != null) nameText.text = upperCaseName ? SaveSystem.SlotName(Slot).ToUpperInvariant() : SaveSystem.SlotName(Slot);
         if (detailsText != null)
         {
-            string date = string.IsNullOrEmpty(dateFormat) ? info.LastPlayed.ToString("g") : info.LastPlayed.ToString(dateFormat);
+            string date = string.IsNullOrEmpty(dateFormat) ? info.LastPlayed.ToString("g", TextLinks.Culture) : info.LastPlayed.ToString(dateFormat, TextLinks.Culture);
             detailsText.text = string.Format(detailsFormat, date, info.PlayTimeText);
         }
     }

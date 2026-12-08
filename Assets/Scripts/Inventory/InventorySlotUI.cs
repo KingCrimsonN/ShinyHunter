@@ -36,12 +36,12 @@ public class InventorySlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
         if (icon != null) icon.sprite = species.GetIcon(rarity);
         if (nameText != null)
         {
-            nameText.text = species.creatureName;
+            nameText.text = species.DisplayName;
             nameText.color = GetRarityColor(rarity);
         }
         // Individual tiles are always exactly one critter - no "x1" on every tile.
         if (countText != null) countText.text = stack.IsGroup ? "x" + stack.Count : string.Empty;
-        description = species.description;
+        description = species.DisplayDescription;
 
         if (frame != null && critterFrames != null) frame.sprite = critterFrames.rarityFrames[(int)rarity];
 

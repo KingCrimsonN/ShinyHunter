@@ -37,6 +37,13 @@ public class CreatureData : ScriptableObject
     [TextArea] public string description;
     [TextArea] public string note;
 
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
+
+    /// <summary>The texts above in the current language - for anything shown to the player.</summary>
+    public string DisplayName => textLinks.Get(creatureName);
+    public string DisplayDescription => textLinks.Get(description);
+    public string DisplayNote => textLinks.Get(note);
+
     [Tooltip("Biological family - drives which meal modifier this species' ingredient contributes toward, and Encounter Power's spawn-weight boost target.")]
     public IngredientFamily family;
 

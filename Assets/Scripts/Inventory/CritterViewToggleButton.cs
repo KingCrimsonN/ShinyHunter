@@ -15,6 +15,7 @@ public class CritterViewToggleButton : MonoBehaviour
     [SerializeField] private TMP_Text label;
     [SerializeField] private string showGroupedText = "Group";
     [SerializeField] private string showIndividualText = "Ungroup";
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
 
     private void Awake()
     {
@@ -34,6 +35,6 @@ public class CritterViewToggleButton : MonoBehaviour
 
     private void RefreshLabel()
     {
-        if (label != null) label.text = CritterInventoryView.Grouped ? showIndividualText : showGroupedText;
+        if (label != null) label.text = textLinks.Get(CritterInventoryView.Grouped ? showIndividualText : showGroupedText);
     }
 }

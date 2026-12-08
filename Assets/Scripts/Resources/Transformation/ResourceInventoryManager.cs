@@ -126,7 +126,7 @@ public class ResourceInventoryManager : MonoBehaviour, ISaveable
         {
             int c = a.family.CompareTo(b.family);
             if (c == 0) c = b.rarity.CompareTo(a.rarity);
-            return c != 0 ? c : string.Compare(a.resourceName, b.resourceName, StringComparison.OrdinalIgnoreCase);
+            return c != 0 ? c : string.Compare(a.DisplayName, b.DisplayName, StringComparison.CurrentCultureIgnoreCase);
         });
 
         OnInventoryChanged?.Invoke();
@@ -146,7 +146,7 @@ public class ResourceInventoryManager : MonoBehaviour, ISaveable
             var sb = StrongestScent(b);
             int c = sa.CompareTo(sb);
             if (c == 0) c = b.GetScent(sb).CompareTo(a.GetScent(sa));
-            return c != 0 ? c : string.Compare(a.resourceName, b.resourceName, StringComparison.OrdinalIgnoreCase);
+            return c != 0 ? c : string.Compare(a.DisplayName, b.DisplayName, StringComparison.CurrentCultureIgnoreCase);
         });
 
         OnInventoryChanged?.Invoke();
@@ -167,7 +167,7 @@ public class ResourceInventoryManager : MonoBehaviour, ISaveable
             int rarityCompare = b.rarity.CompareTo(a.rarity); // higher rarity first
             return rarityCompare != 0
                 ? rarityCompare
-                : string.Compare(a.resourceName, b.resourceName, StringComparison.OrdinalIgnoreCase);
+                : string.Compare(a.DisplayName, b.DisplayName, StringComparison.CurrentCultureIgnoreCase);
         });
 
         OnInventoryChanged?.Invoke();

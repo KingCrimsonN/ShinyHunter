@@ -39,6 +39,7 @@ public class CapturePopupUI : MonoBehaviour
 
     [Header("Name - index = rarity: Normal, Uncommon, Rare, Legendary. {0} = the critter's name")]
     [SerializeField] private string[] nameFormats = { "{0}", "Sparkling {0}", "Shining {0}", "Radiant {0}" };
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
 
     [Header("Animation")]
     [SerializeField] private float slideInDuration = 0.3f;
@@ -113,7 +114,7 @@ public class CapturePopupUI : MonoBehaviour
 
         if (icon != null) icon.sprite = species.GetIcon(info.rarity);
         if (frame != null && critterFrames != null) frame.sprite = CritterFrames.Pick(critterFrames.rarityFrames, rarity, frame.sprite);
-        if (nameText != null) nameText.text = string.Format(CritterFrames.Pick(nameFormats, rarity, "{0}"), species.creatureName);
+        if (nameText != null) nameText.text = string.Format(textLinks.Get(CritterFrames.Pick(nameFormats, rarity, "{0}")), species.DisplayName);
         if (newBadge != null)
         {
             newBadge.SetActive(info.firstOfRarity);

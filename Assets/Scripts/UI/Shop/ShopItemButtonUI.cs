@@ -26,7 +26,7 @@ public class ShopItemButtonUI : MonoBehaviour, IPointerClickHandler, IPointerEnt
         this.onClicked = onClicked;
 
         if (icon != null) icon.sprite = entry.item.icon;
-        if (nameText != null) nameText.text = entry.item.toolName;
+        if (nameText != null) nameText.text = entry.item.DisplayName;
         if (priceText != null) priceText.text = entry.pricePerUnit.ToString("N0");
         if (onHandText != null) onHandText.text = ownedCount > 0 ? $"{ownedCount}" : string.Empty;
 

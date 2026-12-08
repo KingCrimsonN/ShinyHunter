@@ -104,9 +104,9 @@ public class CritterDexDetailUI : MonoBehaviour
             return;
         }
 
-        if (nameText != null) nameText.text = species.creatureName;
-        if (descriptionText != null) descriptionText.text = species.description;
-        if (noteText != null) noteText.text = species.note;
+        if (nameText != null) nameText.text = species.DisplayName;
+        if (descriptionText != null) descriptionText.text = species.DisplayDescription;
+        if (noteText != null) noteText.text = species.DisplayNote;
         ShowScent(favoriteScentText, favoriteScentIcon, species.favoriteScent, critterFrames != null ? critterFrames.favoriteScentIcons : null, defaultFavoriteIcon);
         ShowScent(hatedScentText, hatedScentIcon, species.hatedScent, critterFrames != null ? critterFrames.hatedScentIcons : null, defaultHatedIcon);
 
@@ -160,7 +160,7 @@ public class CritterDexDetailUI : MonoBehaviour
             resourceIcon.color = rarityOwned ? Color.white : ingredientLockedColor;
             resourceIcon.enabled = resourceIcon.sprite != null;
         }
-        if (resourceNameText != null) resourceNameText.text = currentResource != null ? (rarityOwned ? currentResource.resourceName : "???") : "-";
+        if (resourceNameText != null) resourceNameText.text = currentResource != null ? (rarityOwned ? currentResource.DisplayName : "???") : "-";
         if (resourceRarityBadge != null) resourceRarityBadge.Set(rarityOwned ? currentResource : null); // like the name: an uncaught rarity's ingredient stays hidden
 
         // Only a caught rarity has an ingredient worth inspecting - an uncaught
@@ -204,8 +204,8 @@ public class CritterDexDetailUI : MonoBehaviour
         }
 
         string text = critterFrames != null
-            ? CritterFrames.Pick(critterFrames.familyDescriptions, (int)currentSpecies.family, currentSpecies.family.ToString())
-            : currentSpecies.family.ToString();
+            ? critterFrames.GetFamilyDescription(currentSpecies.family)
+            : GameTexts.Family(currentSpecies.family);
         familyPopup.ShowText(text);
     }
 
@@ -239,7 +239,7 @@ public class CritterDexDetailUI : MonoBehaviour
         int index = (int)scent;
         if (text != null)
         {
-            text.text = scent.ToString();
+            text.text = GameTexts.Scent(scent);
             if (critterFrames != null) text.color = CritterFrames.Pick(critterFrames.scentColors, index, text.color);
         }
         if (icon != null) icon.sprite = CritterFrames.Pick(icons, index) ?? fallbackIcon;

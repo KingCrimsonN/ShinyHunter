@@ -1968,3 +1968,18 @@ All dex art/colors live on the `CritterFrames` asset; the sprites were assigned 
 - The computer's language is not used at startup (no System Locale Selector): the game's own Settings will choose.
   Missing translations fall back to English.
 - `Hub_new` is in the build list but nothing loads it, so it's skipped.
+
+## Localization: how the game reads the tables
+
+- Fixed labels use the package's Localize String Event, added by `LocalizationTextLinker` rather than by hand. It shows
+  the TABLE's text, so after changing a label's English the tool has to run again. Labels linked by hand to another
+  entry are kept (`CollectedTextLog.labelLinks` tells them apart).
+- Data keeps its plain string fields plus a hidden `TextLinks`, instead of `LocalizedString` fields: writing dialogue in
+  the assets stays easy. Links are found by a hash of the English text, not by index, so editing or reordering lines can
+  never show another line's translation - an edited text just shows in English until the tool runs.
+- Texts that were in C# live in one asset (`GameTexts`), not on each UI component: one place to edit, no prefab wiring.
+- Meal names: every finished name ("Shiny Cake") is its own entry, since word order and gender differ per language.
+  Meals still save the English name; `MealInstance.nameLinks` translates it when shown, so old meals follow the language.
+- "Sparkling {0}" and "{0} {1}" (family + power) are formats, so a translation can change the order.
+- The collector switches off the editor's language preview first, or previewed Spanish would be collected as English.
+- Localization initializes synchronously, so labels don't show English on the first frame.

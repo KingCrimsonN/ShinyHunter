@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -48,6 +50,7 @@ public class MealVisualConfig : ScriptableObject
         meal.topping = GetTopping(meal.modifierType, meal.affectedFamily, meal.tier);
         meal.fork = GetFork(meal.modifierType, meal.tier);
         meal.displayName = GetMealName(meal.modifierType, meal.hasDominantScent, meal.dominantScent);
+        meal.nameLinks = textLinks;
     }
 
     public Sprite GetModifierIcon(MealModifierType type)
@@ -124,6 +127,20 @@ public class MealVisualConfig : ScriptableObject
     public string plainDishName = "Meal";
     [Tooltip("Goes in front of the dish when the meal has no modifier (\"Plain Salad\").")]
     public string noModifierWord = "Plain";
+
+    // Every finished name is one table entry, because word order and gender differ per language.
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
+
+    /// <summary>Every name GetMealName can give (English), with what it's made of - for the localization tables.</summary>
+    public IEnumerable<(string id, string name)> AllMealNames()
+    {
+        foreach (MealModifierType modifier in Enum.GetValues(typeof(MealModifierType)))
+        {
+            yield return (modifier + ".None", GetMealName(modifier, false, default));
+            foreach (ScentType scent in Enum.GetValues(typeof(ScentType)))
+                yield return ($"{modifier}.{scent}", GetMealName(modifier, true, scent));
+        }
+    }
 
     /// <summary>"{power word} {dish}", e.g. ShinyPower + Sweet -> "Shiny Cake". The dish comes from the DOMINANT SMELL; none = Plain Dish Name.</summary>
     public string GetMealName(MealModifierType modifier, bool hasDominantScent, ScentType dominantScent)

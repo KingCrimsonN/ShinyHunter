@@ -187,17 +187,21 @@ Easy Save 3 does the file I/O. One file per slot: `persistentDataPath/Saves/Slot
 |---|---|
 | `Assets/Shaders/WorldSizeTiling.shadergraph` (+ `.hlsl`) | Lit shader (`ShinyHunt/WorldSizeTiling`) for tileable textures: constant tile size in metres whatever the object's scale. Ignores UVs (box/triplanar projection). `World Aligned` off = sticks to the object, on = seamless across neighbouring pieces. Property names match URP/Lit, so a material keeps its maps when switched |
 
-## Localization (tables only so far)
+## Localization
 
 Unity's Localization package (`com.unity.localization`, uses Addressables). Languages: English (source), Spanish,
-Catalan. **Nothing in the game reads the tables yet** - labels, data assets and the Settings language dropdown still
-need connecting.
+Catalan; missing translations show English. English is written where it always was (labels, data assets,
+`GameTexts.asset`), then **Tools > ShinyHunt > Localization > Link Text To Tables** updates the tables and the links.
+The Settings language dropdown isn't connected yet; test with the language menu in the Game view.
 
 | File | Role |
 |---|---|
-| `Localization/Editor/LocalizationTextCollector.cs` | Tools > ShinyHunt > Localization > Collect Text Into Tables. Creates what's missing in `Assets/Localization` (settings, languages, tables `UI`, `Creatures`, `Items`, `Dialogue`), then copies the game's English text in. Read-only for the game's assets, safe to run again. New data text fields: add a line to `AssetRules`; inspector texts on UI components: `ComponentRules`. |
-| `Localization/Editor/CollectedTextLog.cs` | `Assets/Localization/Editor/CollectedText.asset`: which text went to which entry, and where it's used. Commit it with the tables. `skippedScenes` = build scenes to ignore. |
-| `Assets/Localization/Editor/CollectReport.txt` | The last run: added, changed, unused, translations to check, skipped labels. |
+| `Localization/TextLinks.cs` | Hidden `textLinks` field on data assets and UI components with texts of their own: `Get(english)` gives the text in the current language. Unlinked, edited since, or untranslated = what was typed. |
+| `Localization/GameTexts.cs` | `Assets/Resources/GameTexts.asset`: every text the code itself shows (messages; rarity, family, scent and power names). |
+| `Localization/Editor/LocalizationTextLinker.cs` | The Link tool. Runs the collector, adds a Localize String Event to fixed labels (in their prefab or scene), fills `textLinks`. |
+| `Localization/Editor/LocalizationTextCollector.cs` | Collect only (read-only for the game). Creates what's missing in `Assets/Localization`; tables `UI`, `Creatures`, `Items`, `Dialogue`. New text fields: a line in `AssetRules` or `ComponentRules`. |
+| `Localization/Editor/CollectedTextLog.cs` | `Assets/Localization/Editor/CollectedText.asset`: which text went to which entry, where it's used, which labels the tool linked. Commit it with the tables. `skippedScenes` = build scenes to ignore. |
+| `Assets/Localization/Editor/CollectReport.txt` | The last run: added, changed, linked, unused, translations to check, skipped labels. |
 
-Not collected: text in C# code, rarity/family/scent/power names (enums), meal name parts (`MealVisualConfig`,
-`defaultMealName`), `CapturePopupUI.nameFormats`, quality level names.
+Show data through `DisplayName` / `DisplayDescription` / `DisplayNote` / `GetLine` / `GetLabel`, never the raw fields.
+Text set by scripts changes language the next time it's shown; linked labels change at once.

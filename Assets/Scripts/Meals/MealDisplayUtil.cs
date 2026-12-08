@@ -4,8 +4,6 @@ using TMPro;
 /// <summary>Shared formatting for meal stats, used by MealDetailsUI and its modifier rows.</summary>
 public static class MealDisplayUtil
 {
-    private static readonly string[] ScentLabels = { "Sweet", "Fresh", "Putrid", "Metallic", "Marine" };
-
     public static void SetScentNumbers(TMP_Text[] scentTexts, float[] scents)
     {
         if (scentTexts == null || scents == null) return;
@@ -21,28 +19,12 @@ public static class MealDisplayUtil
         return $"{total / 60}:{total % 60:00}";
     }
 
+    /// <summary>The meal's name in the current language.</summary>
     public static string FormatName(MealInstance meal)
     {
-        return string.IsNullOrEmpty(meal.displayName) ? "Meal" : meal.displayName;
+        if (string.IsNullOrEmpty(meal.displayName)) return "Meal";
+        return meal.nameLinks != null ? meal.nameLinks.Get(meal.displayName) : meal.displayName;
     }
-
-    /// <summary>Spaced-out display name for a modifier type, e.g. "ShinyPower" -> "Shiny Power".</summary>
-    public static string FormatModifierName(MealModifierType type)
-    {
-        switch (type)
-        {
-            case MealModifierType.ShinyPower: return "Shiny Power";
-            case MealModifierType.IngredientPower: return "Ingredient Power";
-            case MealModifierType.EncounterPower: return "Encounter Power";
-            case MealModifierType.ChronoPower: return "Chrono Power";
-            case MealModifierType.CapturePower: return "Capture Power";
-            case MealModifierType.SoothingPower: return "Soothing Power";
-            default: return type.ToString();
-        }
-    }
-
-    /// <summary>The family as one word, used in front of a power: "Bug", "Plant", "Freaky", "Warm", "Cold".</summary>
-    public static string FormatFamily(IngredientFamily family) => family.ToString();
 
     /// <summary>
     /// The modifier line's label: the family first, then the power - "Bug Encounter Power".
@@ -50,7 +32,7 @@ public static class MealDisplayUtil
     /// </summary>
     public static string FormatModifierLabel(MealModifierInfo modifier, bool isPreview)
     {
-        string family = isPreview ? "???" : FormatFamily(modifier.family);
-        return $"{family} {FormatModifierName(modifier.type)}";
+        string family = isPreview ? "???" : GameTexts.Family(modifier.family);
+        return GameTexts.PowerWithFamily(family, GameTexts.Power(modifier.type));
     }
 }

@@ -49,7 +49,9 @@ public class Interactor : MonoBehaviour
         }
 
         if (interactable != null)
-            UIManager.Instance.ShowInteractionText("Press E to interact");
+        {
+            if (!UIManager.Instance.IsInteractionTextShown) UIManager.Instance.ShowInteractionText(GameTexts.Interact);
+        }
         else
             UIManager.Instance.HideInteractionText();
     }

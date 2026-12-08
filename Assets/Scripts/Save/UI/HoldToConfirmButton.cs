@@ -10,12 +10,15 @@ using UnityEngine.UI;
 /// Works with the mouse/touch and with Submit (Enter / gamepad A) when selected.
 /// Uses unscaled time.
 /// </summary>
-public class HoldToConfirmButton : Selectable, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, ISubmitHandler
+public class HoldToConfirmButton : Selectable, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler, ISubmitHandler
 {
     [SerializeField, Min(0.1f)] private float holdDuration = 1.2f;
     [Tooltip("Optional: an Image (Type = Filled) whose fill shows how long it's been held.")]
     [SerializeField] private Image fill;
     public UnityEvent onConfirmed = new UnityEvent();
+
+    /// <summary>It got the focus (navigated to, pointed at or pressed).</summary>
+    public event System.Action Focused;
 
     private bool pointerHolding;
     private bool submitHolding;
@@ -44,6 +47,26 @@ public class HoldToConfirmButton : Selectable, IPointerDownHandler, IPointerUpHa
         base.OnPointerExit(eventData);
         pointerHolding = false;
     }
+
+    public override void OnSelect(BaseEventData eventData)
+    {
+        base.OnSelect(eventData);
+        Focused?.Invoke();
+    }
+
+    /// <summary>Navigating away while Submit is still held cancels the hold.</summary>
+    public override void OnDeselect(BaseEventData eventData)
+    {
+        base.OnDeselect(eventData);
+        submitHolding = false;
+    }
+
+    /// <summary>
+    /// Does nothing on purpose: without a click handler here, Unity passes the
+    /// click on to the parent - the slot row's own Button. In New Game mode,
+    /// letting go after deleting a save would then start a game in that slot.
+    /// </summary>
+    public void OnPointerClick(PointerEventData eventData) { }
 
     /// <summary>Submit (Enter / gamepad A) starts a hold that lasts while the Submit control stays down.</summary>
     public void OnSubmit(BaseEventData eventData)

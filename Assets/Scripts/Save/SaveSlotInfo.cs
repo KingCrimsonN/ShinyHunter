@@ -9,8 +9,6 @@ public class SaveSlotInfo
 {
     /// <summary>0-based slot index.</summary>
     public int slot;
-    /// <summary>Player-chosen name; empty = "Save Slot N".</summary>
-    public string name;
     /// <summary>Local time of the last save, as DateTime.Ticks (a plain long serialises everywhere).</summary>
     public long lastPlayedTicks;
     public double playTimeSeconds;
@@ -18,8 +16,6 @@ public class SaveSlotInfo
     public int version;
 
     public DateTime LastPlayed => new DateTime(lastPlayedTicks, DateTimeKind.Local);
-
-    public string DisplayName => string.IsNullOrWhiteSpace(name) ? SaveSystem.DefaultSlotName(slot) : name;
 
     /// <summary>"3h 12m", "12m", "45s".</summary>
     public string PlayTimeText

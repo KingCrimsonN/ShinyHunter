@@ -3,12 +3,15 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// The main menu scene's own, scene-only script (nothing persistent).
-///   - New Game: starts a fresh game in the first EMPTY save slot. With every
-///     slot full it opens the slot menu to pick one to overwrite.
-///   - Load Game: opens the slot menu (SaveSlotMenuUI).
+///   - New Game: opens the slot menu (SaveSlotMenuUI) to pick where to start -
+///     an empty slot starts right away, a taken one asks to overwrite it.
+///   - Load Game: opens the same slot menu to pick a save, which loads right away.
 ///   - Quit exits.
 /// The chosen slot is handed to the game through SaveSystem's pending request;
 /// SaveManager (on the Hub's GameManagers) picks it up.
+///
+/// Put it on the menu's Canvas: it adds MenuNavigation there, which makes the
+/// whole menu usable with mouse, keyboard and controller.
 ///
 /// Loads the game scene directly rather than through SceneTransitionManager -
 /// that is a persistent manager meant for in-game fades, and the menu needs
@@ -19,10 +22,21 @@ using UnityEngine.SceneManagement;
 public class MainMenuController : MonoBehaviour
 {
     [SerializeField] private string gameSceneName = SceneNames.Hub;
-    [Tooltip("The Saved Games sub-menu.")]
+    [Tooltip("The save slot sub-menu, used by both New Game and Load Game.")]
     [SerializeField] private SaveSlotMenuUI slotMenu;
     [Tooltip("Optional: the Load Game button - disabled while there are no saves.")]
     [SerializeField] private UnityEngine.UI.Button loadGameButton;
+
+    private void Awake()
+    {
+        if (GetComponent<MenuNavigation>() == null) gameObject.AddComponent<MenuNavigation>();
+        if (slotMenu != null) slotMenu.Closed += RefreshLoadButton;
+    }
+
+    private void OnDestroy()
+    {
+        if (slotMenu != null) slotMenu.Closed -= RefreshLoadButton;
+    }
 
     private void Start()
     {
@@ -31,23 +45,21 @@ public class MainMenuController : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
+        if (slotMenu != null) slotMenu.Close(); // in case it was left visible in the scene
+
+        RefreshLoadButton();
+    }
+
+    private void RefreshLoadButton()
+    {
         if (loadGameButton != null) loadGameButton.interactable = SaveSystem.MostRecentSlot() >= 0;
     }
 
     /// <summary>Wire to the New Game button's OnClick.</summary>
     public void NewGame()
     {
-        int slot = SaveSystem.FirstEmptySlot();
-        if (slot >= 0)
-        {
-            SaveSystem.RequestNewGame(slot);
-            LaunchGame();
-            return;
-        }
-
-        // Every slot is used: let the player choose which one the new game replaces.
         if (slotMenu != null) slotMenu.Open(SaveSlotMenuUI.Mode.NewGame);
-        else Debug.LogWarning("MainMenuController: all save slots are full and no Slot Menu is assigned.");
+        else Debug.LogError("MainMenuController: no Slot Menu assigned - can't pick a slot for the new game.", this);
     }
 
     /// <summary>Old name of NewGame - kept so existing Start-button wiring keeps working.</summary>

@@ -1914,3 +1914,40 @@ All dex art/colors live on the `CritterFrames` asset; the sprites were assigned 
   Dialogue "already started" IS saved (otherwise intros replay every load).
 - Without the menu (Play from a scene in the editor) there's no slot and nothing is saved, unless
   `SaveManager.slotWithoutMenu` is set.
+
+## Save slots: no renaming, New Game always picks a slot
+
+- Slot renaming removed (menu, `SaveSystem.RenameSlot`, `SaveSlotInfo.name`). Slots are always "Save Slot N"; a name
+  stored in an older save is ignored on load. Supersedes "New Game takes the first EMPTY slot" above.
+- New Game always opens the slot menu. Clicking an empty slot starts at once, a taken one opens the overwrite prompt
+  (Cancel has the focus). Without a prompt assigned it refuses and logs an error - it never overwrites unasked. A
+  slot file that exists but can't be read looks empty, but still prompts.
+- Row focus (highlight) and row click (act) are separate callbacks, or moving through the rows with a gamepad would
+  start games.
+- `HoldToConfirmButton` has an empty `OnPointerClick` on purpose: the delete button sits inside the row's Button and
+  Unity bubbles unhandled clicks to the parent, so releasing after a delete would have started a game in that slot.
+
+## World-size tiling shader
+
+- Multiplying UVs by the object's scale (the first attempt, `Tiling Shader.shadergraph`) only works on faces whose U/V
+  happen to run along X/Y - not a cube's sides or top, not imported meshes. `WorldSizeTiling` projects by position in
+  metres instead. Only for tileable textures: atlases/painted props need their UVs.
+- Shader Graph with one Custom Function node: URP keeps handling lighting, shadows, lightmaps and SSAO. The normal is
+  output in world space, so meshes need no tangents.
+- Object mode reads the object's matrix, which static batching bakes away: on "Batching Static" objects the texture
+  keeps its size in builds but may shift or turn. Use World Aligned for those, or untick Batching Static.
+
+## Main menu navigation: one focus for mouse, keyboard and controller
+
+- The Load button is gone: choosing a slot acts at once in both modes. Supersedes "in Load mode a click selects". Empty
+  rows are disabled when loading, so navigation skips them.
+- `MenuNavigation` keeps exactly one focused control. Hovering focuses (only while the mouse moves, so a resting mouse
+  doesn't fight the keyboard), and it clears the separate hover look at runtime - otherwise a button under a resting
+  mouse stays lit while the focus is elsewhere. Editing a button's Highlighted colour/sprite therefore only matters when
+  it has no Selected one.
+- Slot rows, the overwrite prompt and the settings list use explicit links: automatic navigation can't reach the delete
+  button inside a row, and could wander from the prompt to the rows behind it. The main buttons stay Automatic.
+- Back uses its own InputAction, whose callback runs before the EventSystem's Update. That's why `SettingsMenuUI.Back`
+  still sees an open dropdown list and closes only that.
+- Settings rows are dark, and a tint multiplies, so tinting can't show focus there: one highlight image moves between
+  rows instead. Dropdown list items had a black background with the same problem (fixed in code).

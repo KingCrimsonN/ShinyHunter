@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 /// <summary>
@@ -12,6 +14,10 @@ using UnityEngine.UI;
 /// Slider - drag in whichever one that row uses). Dropdown options and slider
 /// ranges are set here in code, whatever the prefab says.
 ///
+/// Keyboard/controller: up/down through the controls, left/right on sliders,
+/// Submit on toggles and dropdowns, Escape / gamepad B goes back (an open
+/// dropdown list closes first).
+///
 /// Open()/Close() toggle Panel Root. It doesn't freeze the player or touch the
 /// cursor (the main menu has no player) - if it's ever opened in-game, the
 /// caller does that, as for any popup. Scene-scoped.
@@ -22,7 +28,16 @@ public class SettingsMenuUI : MonoBehaviour
     [SerializeField] private GameObject panelRoot;
     [Tooltip("Optional: shown again when the panel closes (e.g. the main menu buttons), hidden while it's open.")]
     [SerializeField] private GameObject hideWhileOpen;
-    [SerializeField] private bool closeOnEscape = true;
+    [Tooltip("Escape / gamepad B closes the panel.")]
+    [FormerlySerializedAs("closeOnEscape")]
+    [SerializeField] private bool closeOnBack = true;
+
+    [Header("Focus (keyboard/controller/hover)")]
+    [Tooltip("Shown behind the row whose control is focused. Empty = the selected sprite of the button that opened the panel.")]
+    [SerializeField] private Sprite focusedRowSprite;
+    [SerializeField] private Color focusedRowColor = Color.white;
+    [Tooltip("Background of the focused entry in an open dropdown list - used when the list's own background is black, which can't show a tint.")]
+    [SerializeField] private Color focusedListItemColor = new Color(0.42f, 0.24f, 0.05f, 1f);
 
     [Header("Video")]
     [SerializeField] private TMP_Dropdown windowModeDropdown;
@@ -54,32 +69,46 @@ public class SettingsMenuUI : MonoBehaviour
 
     private readonly List<Vector2Int> resolutions = new List<Vector2Int>();
     private bool initialized;
+    private InputAction backAction;
+    private GameObject returnFocus; // the button that opened the panel
+    private Transform rows;         // the scroll list's content
+    private Image rowHighlight;
 
     public bool IsOpen => Root.activeSelf;
     private GameObject Root => panelRoot != null ? panelRoot : gameObject;
 
-    private void Awake() => Initialize();
+    private void Awake()
+    {
+        Initialize();
+        backAction = MenuNavigation.CreateBackAction(Back);
+    }
 
     private void OnEnable()
     {
         RefreshValues();
+        backAction?.Enable();
     }
 
-    private void OnDisable() => GameSettings.Save();
-
-    private void Update()
+    private void OnDisable()
     {
-        if (closeOnEscape && Input.GetKeyDown(KeyCode.Escape) && IsOpen) Close();
+        backAction?.Disable();
+        GameSettings.Save();
     }
+
+    private void OnDestroy() => backAction?.Dispose();
+
+    private void LateUpdate() => HighlightFocusedRow();
 
     // ---------------- Open / Close ----------------
 
     /// <summary>Wire to the menu's Settings button.</summary>
     public void Open()
     {
+        if (!IsOpen) returnFocus = MenuNavigation.Focused;
         if (hideWhileOpen != null) hideWhileOpen.SetActive(false);
         Root.SetActive(true);
         RefreshValues();
+        MenuNavigation.Focus(LinkNavigation());
     }
 
     /// <summary>Wire to a Back/Close button. Saves.</summary>
@@ -88,6 +117,78 @@ public class SettingsMenuUI : MonoBehaviour
         GameSettings.Save();
         Root.SetActive(false);
         if (hideWhileOpen != null) hideWhileOpen.SetActive(true);
+        MenuNavigation.Focus(returnFocus);
+        returnFocus = null;
+    }
+
+    private void Back()
+    {
+        if (!closeOnBack || !IsOpen) return;
+
+        foreach (var dropdown in new[] { windowModeDropdown, resolutionDropdown, qualityDropdown, languageDropdown })
+        {
+            if (dropdown == null || !dropdown.IsExpanded) continue;
+            dropdown.Hide();
+            return;
+        }
+
+        Close();
+    }
+
+    /// <summary>
+    /// Up/down order: what's outside the scroll list (the close button, at the top), then the list's controls from top
+    /// to bottom. Returns the list's first control.
+    /// </summary>
+    private Selectable LinkNavigation()
+    {
+        var scroll = Root.GetComponentInChildren<ScrollRect>();
+        rows = scroll != null ? scroll.content : null;
+
+        var order = new List<Selectable>();
+        int outside = 0;
+        foreach (var control in Root.GetComponentsInChildren<Selectable>())
+        {
+            if (control is Scrollbar || !control.IsInteractable()) continue;
+            if (control.GetComponentInParent<ScrollRect>() == null) order.Insert(outside++, control);
+            else order.Add(control);
+        }
+
+        MenuNavigation.LinkVertical(order);
+        return outside < order.Count ? order[outside] : order.Count > 0 ? order[0] : null;
+    }
+
+    /// <summary>One image that moves into the focused control's row, between its background and its content.</summary>
+    private void HighlightFocusedRow()
+    {
+        var focused = MenuNavigation.Focused;
+        Transform row = focused != null && rows != null && focused.transform.IsChildOf(rows) ? focused.transform : null;
+        while (row != null && row.parent != rows) row = row.parent;
+
+        if (row == null)
+        {
+            if (rowHighlight != null) rowHighlight.enabled = false;
+            return;
+        }
+
+        if (rowHighlight == null)
+        {
+            rowHighlight = new GameObject("FocusedRow", typeof(RectTransform)).AddComponent<Image>();
+            rowHighlight.raycastTarget = false;
+            rowHighlight.color = focusedRowColor;
+            rowHighlight.sprite = focusedRowSprite;
+            if (focusedRowSprite == null && returnFocus != null && returnFocus.TryGetComponent(out Selectable opener))
+                rowHighlight.sprite = opener.spriteState.selectedSprite;
+        }
+
+        rowHighlight.enabled = rowHighlight.sprite != null;
+        if (rowHighlight.transform.parent == row) return;
+
+        var rect = rowHighlight.rectTransform;
+        rect.SetParent(row, false);
+        rect.SetAsFirstSibling();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
 
     public void ToggleOpen()
@@ -216,9 +317,10 @@ public class SettingsMenuUI : MonoBehaviour
 
     // ---------------- Helpers ----------------
 
-    private static void SetOptions(TMP_Dropdown dropdown, IList<string> labels)
+    private void SetOptions(TMP_Dropdown dropdown, IList<string> labels)
     {
         EnsureItemText(dropdown);
+        EnsureItemFocusVisible(dropdown);
         dropdown.ClearOptions();
         var options = new List<TMP_Dropdown.OptionData>();
         foreach (var label in labels) options.Add(new TMP_Dropdown.OptionData(label));
@@ -245,6 +347,20 @@ public class SettingsMenuUI : MonoBehaviour
 
         if (label != null) dropdown.itemText = label;
         else Debug.LogWarning($"SettingsMenuUI: dropdown '{dropdown.name}' has no Item Text and no label in its template item.", dropdown);
+    }
+
+    /// <summary>Tints multiply: on a black item background every state stays black. Make it white and let the tint be the colour.</summary>
+    private void EnsureItemFocusVisible(TMP_Dropdown dropdown)
+    {
+        var item = dropdown.template != null ? dropdown.template.GetComponentInChildren<Toggle>(true) : null;
+        if (item == null || item.targetGraphic == null || item.transition != Selectable.Transition.ColorTint) return;
+        if (item.targetGraphic.color.maxColorComponent > 0.1f) return;
+
+        var colors = item.colors;
+        colors.normalColor = item.targetGraphic.color;
+        colors.highlightedColor = colors.selectedColor = colors.pressedColor = focusedListItemColor;
+        item.colors = colors;
+        item.targetGraphic.color = Color.white;
     }
 
     private static void SetDropdown(TMP_Dropdown dropdown, int index)

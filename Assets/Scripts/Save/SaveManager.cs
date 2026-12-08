@@ -107,7 +107,7 @@ public class SaveManager : MonoBehaviour
         if (request == SaveSystem.RequestType.Load && LoadSlot(slot)) return;
 
         // New game (or a load that failed): fresh state, claim the slot right away.
-        slotInfo = new SaveSlotInfo { slot = slot, name = string.Empty };
+        slotInfo = new SaveSlotInfo { slot = slot };
         StartCoroutine(SaveNextFrame());
     }
 

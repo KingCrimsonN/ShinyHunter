@@ -45,7 +45,7 @@ public static class SaveSystem
 
     public static ES3Settings SlotSettings(int slot) => new ES3Settings(SlotPath(slot));
 
-    public static string DefaultSlotName(int slot) => $"Save Slot {slot + 1}";
+    public static string SlotName(int slot) => $"Save Slot {slot + 1}";
 
     public static bool IsValidSlot(int slot) => slot >= 0 && slot < SlotCount;
 
@@ -111,16 +111,6 @@ public static class SaveSystem
         var settings = SlotSettings(slot);
         ES3.DeleteFile(settings);
         ES3.DeleteFile(new ES3Settings(SlotPath(slot) + ".bac")); // the backup ES3.CreateBackup makes (Easy Save's own suffix)
-    }
-
-    /// <summary>Changes only the slot's display name (empty = back to "Save Slot N").</summary>
-    public static void RenameSlot(int slot, string newName)
-    {
-        var info = GetSlotInfo(slot);
-        if (info == null) return;
-
-        info.name = newName != null ? newName.Trim() : string.Empty;
-        ES3.Save(MetaKey, info, SlotSettings(slot));
     }
 
     // ---------------- Menu -> game hand-off ----------------

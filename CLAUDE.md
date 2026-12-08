@@ -29,6 +29,7 @@ decision log).
 - `World/` — world-grid travel: `SceneExit`, `ScenePlayerSpawns`, `PlayerSpawnPoint`
 - `Settings/` — player settings: static `GameSettings` (PlayerPrefs), `GameSettingsConfig` (Resources), `SettingsMenuUI` panel
 - `Save/` — save slots (Easy Save 3): `ISaveable` sections, persistent `SaveManager`, static `SaveSystem` (slot files, menu hand-off), `SaveAssetDatabase` (asset IDs), slot-menu UI
+- `Localization/Editor/` — tool that collects the game's text into the Localization package's tables (`Assets/Localization`); nothing reads the tables yet
 - `CaptureMinigame/`, `CreatureTransform/`, `Dialogue/`, `Shop/`, `Meals/`,
   `RunSummary/`, `CritterDex/`, `UI/` — feature systems, each roughly
   self-contained

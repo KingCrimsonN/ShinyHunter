@@ -1951,3 +1951,20 @@ All dex art/colors live on the `CritterFrames` asset; the sprites were assigned 
   still sees an open dropdown list and closes only that.
 - Settings rows are dark, and a tint multiplies, so tinting can't show focus there: one highlight image moves between
   rows instead. Dropdown list items had a black background with the same problem (fixed in code).
+
+## Localization: the package, and a collector that only reads
+
+- Unity's Localization package over I2 (no update since 2024) or our own CSV system: translator import/export, plurals
+  and editor tools come with it.
+- `LocalizationTextCollector` COPIES text; assets, prefabs and scenes stay as they are, so the game works the same until
+  each part is switched to the tables. Until then English is edited in the assets, then collected again.
+- The same text in one table is one entry: the four rarities of an ingredient share their name and description, and
+  "Close" is translated once. If two uses need different translations, they need a second entry.
+- `CollectedTextLog` remembers the text and its places. A re-run matches by text first, then by place, so inserting a
+  dialogue line doesn't shift the translations of the lines after it. English edited in a table is never overwritten, and
+  entries deleted from a table aren't added again (that's how to get rid of a placeholder).
+- Labels a script refers to are skipped: what's typed in them is a placeholder. A leftover script on a fixed label hides
+  it from the tool - see the skipped list in the report.
+- The computer's language is not used at startup (no System Locale Selector): the game's own Settings will choose.
+  Missing translations fall back to English.
+- `Hub_new` is in the build list but nothing loads it, so it's skipped.

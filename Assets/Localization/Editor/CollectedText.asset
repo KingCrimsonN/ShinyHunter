@@ -147,6 +147,7 @@ MonoBehaviour:
     id: 41476812817
     text: Metallic
     sources:
+    - '50f098004eaeda64cb483d328137edfe:scents.Array.data[3]'
     - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Metallic
     - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
       pop-up/Scents/Metallic
@@ -158,6 +159,7 @@ MonoBehaviour:
     id: 41476812818
     text: Marine
     sources:
+    - '50f098004eaeda64cb483d328137edfe:scents.Array.data[4]'
     - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Marine
     - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
       pop-up/Scents/Marine
@@ -169,6 +171,7 @@ MonoBehaviour:
     id: 41476812819
     text: Putrid
     sources:
+    - '50f098004eaeda64cb483d328137edfe:scents.Array.data[2]'
     - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Putrid
     - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
       pop-up/Scents/Putrid
@@ -180,6 +183,7 @@ MonoBehaviour:
     id: 41476812820
     text: Sweet
     sources:
+    - '50f098004eaeda64cb483d328137edfe:scents.Array.data[0]'
     - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Sweet
     - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
       pop-up/Scents/Sweet
@@ -191,6 +195,7 @@ MonoBehaviour:
     id: 41476812821
     text: Fresh
     sources:
+    - '50f098004eaeda64cb483d328137edfe:scents.Array.data[1]'
     - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Fresh
     - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
       pop-up/Scents/Fresh
@@ -264,7 +269,7 @@ MonoBehaviour:
     id: 41476812830
     text: 'Sort by:'
     sources:
-    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Text (TMP)
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Text (TMP)#2
   - table: UI
     key: available_meals
     id: 41476812831
@@ -489,7 +494,7 @@ MonoBehaviour:
     id: 41476812853
     text: "Time\xB4s Up!"
     sources:
-    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Title
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Title#2
   - table: UI
     key: final_reward
     id: 41476812854
@@ -706,12 +711,14 @@ MonoBehaviour:
     id: 41476812880
     text: Yes
     sources:
+    - 50f098004eaeda64cb483d328137edfe:yes
     - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/Yes/Text (TMP)
   - table: UI
     key: no
     id: 41476812881
     text: No
     sources:
+    - 50f098004eaeda64cb483d328137edfe:no
     - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/No/Text (TMP)
   - table: UI
     key: saved_games
@@ -1440,3 +1447,791 @@ MonoBehaviour:
       to equip them (Press I to open inventory)
     sources:
     - '5e150a3d8477e8844ae8bc75d0f3b01a:lines.Array.data[4]'
+  - table: UI
+    key: interact
+    id: 19409476644864
+    text: Press E to interact
+    sources:
+    - 50f098004eaeda64cb483d328137edfe:interact
+  - table: UI
+    key: not_enough_money
+    id: 19409514393600
+    text: Not enough money!
+    sources:
+    - 50f098004eaeda64cb483d328137edfe:notEnoughMoney
+  - table: UI
+    key: inventory_full_refund
+    id: 19409514393601
+    text: Inventory full - refunded {0}.
+    sources:
+    - 50f098004eaeda64cb483d328137edfe:inventoryFullRefund
+  - table: UI
+    key: bowls_full
+    id: 19409514393602
+    text: All bowls are full - free one up before brewing.
+    sources:
+    - 50f098004eaeda64cb483d328137edfe:bowlsFull
+  - table: UI
+    key: no_ingredients
+    id: 19409514393603
+    text: Add at least one ingredient.
+    sources:
+    - 50f098004eaeda64cb483d328137edfe:noIngredients
+  - table: UI
+    key: no_meals
+    id: 19409514393604
+    text: No meals available
+    sources:
+    - 50f098004eaeda64cb483d328137edfe:noMeals
+  - table: UI
+    key: save_slot
+    id: 19409514393605
+    text: Save Slot {0}
+    sources:
+    - 50f098004eaeda64cb483d328137edfe:saveSlot
+  - table: UI
+    key: rarities_1
+    id: 19409514393606
+    text: Normal
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:rarities.Array.data[0]'
+  - table: UI
+    key: rarities_2
+    id: 19409514393607
+    text: Uncommon
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:rarities.Array.data[1]'
+  - table: UI
+    key: rarities_3
+    id: 19409514393608
+    text: Rare
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:rarities.Array.data[2]'
+  - table: UI
+    key: rarities_4
+    id: 19409514393609
+    text: Legendary
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:rarities.Array.data[3]'
+  - table: UI
+    key: families_1
+    id: 19409514393610
+    text: Bug
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:families.Array.data[0]'
+  - table: UI
+    key: families_2
+    id: 19409514393611
+    text: Plant
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:families.Array.data[1]'
+  - table: UI
+    key: families_3
+    id: 19409514393612
+    text: Freaky
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:families.Array.data[2]'
+  - table: UI
+    key: families_4
+    id: 19409514393613
+    text: Warm
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:families.Array.data[3]'
+  - table: UI
+    key: families_5
+    id: 19409514393614
+    text: Cold
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:families.Array.data[4]'
+  - table: UI
+    key: powers_2
+    id: 19409514393615
+    text: Shiny Power
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:powers.Array.data[1]'
+  - table: UI
+    key: powers_3
+    id: 19409514393616
+    text: Ingredient Power
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:powers.Array.data[2]'
+  - table: UI
+    key: powers_4
+    id: 19409514393617
+    text: Encounter Power
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:powers.Array.data[3]'
+  - table: UI
+    key: powers_5
+    id: 19409514393618
+    text: Chrono Power
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:powers.Array.data[4]'
+  - table: UI
+    key: powers_6
+    id: 19409514393619
+    text: Capture Power
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:powers.Array.data[5]'
+  - table: UI
+    key: powers_7
+    id: 19409514393620
+    text: Soothing Power
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:powers.Array.data[6]'
+  - table: UI
+    key: power_with_family
+    id: 19409514393621
+    text: '{0} {1}'
+    sources:
+    - 50f098004eaeda64cb483d328137edfe:powerWithFamily
+  - table: UI
+    key: quality_levels_1
+    id: 19409514393622
+    text: Mobile
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:qualityLevels.Array.data[0]'
+  - table: UI
+    key: quality_levels_2
+    id: 19409514393623
+    text: PC
+    sources:
+    - '50f098004eaeda64cb483d328137edfe:qualityLevels.Array.data[1]'
+  - table: UI
+    key: sparkling_0
+    id: 19409514393624
+    text: Sparkling {0}
+    sources:
+    - 'aaf9ade364c62254ab8cb842884ef839:Overlay/CapturePopup:CapturePopupUI.nameFormats.Array.data[1]'
+    - 'd4de8f2a6a1725e428bf5cc63f2a8855:Overlay/CapturePopup:CapturePopupUI.nameFormats.Array.data[1]'
+    - '99c9720ab356a0642a771bea13969a05:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[1]'
+    - '765ae200e5172bb45aff0fc4db6c5d75:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[1]'
+    - '45eb6049061eff24792950bcbda4dfa6:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[1]'
+    - 'a17d8909b65a8b5459e186ee72d4ba01:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[1]'
+    - '35961c3c933299043a2e5eae3f66fd5e:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[1]'
+  - table: UI
+    key: shining_0
+    id: 19409514393625
+    text: Shining {0}
+    sources:
+    - 'aaf9ade364c62254ab8cb842884ef839:Overlay/CapturePopup:CapturePopupUI.nameFormats.Array.data[2]'
+    - 'd4de8f2a6a1725e428bf5cc63f2a8855:Overlay/CapturePopup:CapturePopupUI.nameFormats.Array.data[2]'
+    - '99c9720ab356a0642a771bea13969a05:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[2]'
+    - '765ae200e5172bb45aff0fc4db6c5d75:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[2]'
+    - '45eb6049061eff24792950bcbda4dfa6:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[2]'
+    - 'a17d8909b65a8b5459e186ee72d4ba01:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[2]'
+    - '35961c3c933299043a2e5eae3f66fd5e:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[2]'
+  - table: UI
+    key: radiant_0
+    id: 19409514393626
+    text: Radiant {0}
+    sources:
+    - 'aaf9ade364c62254ab8cb842884ef839:Overlay/CapturePopup:CapturePopupUI.nameFormats.Array.data[3]'
+    - 'd4de8f2a6a1725e428bf5cc63f2a8855:Overlay/CapturePopup:CapturePopupUI.nameFormats.Array.data[3]'
+    - '99c9720ab356a0642a771bea13969a05:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[3]'
+    - '765ae200e5172bb45aff0fc4db6c5d75:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[3]'
+    - '45eb6049061eff24792950bcbda4dfa6:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[3]'
+    - 'a17d8909b65a8b5459e186ee72d4ba01:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[3]'
+    - '35961c3c933299043a2e5eae3f66fd5e:Overlay (1)/CapturePopup:CapturePopupUI.nameFormats.Array.data[3]'
+  - table: UI
+    key: graphics
+    id: 19409514393627
+    text: Graphics
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Graphics
+      Separator/Name
+  - table: UI
+    key: audio
+    id: 19409514393628
+    text: Audio
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Audio
+      Separator/Name
+  - table: UI
+    key: straw_doll
+    id: 19409514393629
+    text: Straw Doll
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/ShopItem
+      (1)/Name
+  - table: Items
+    key: meal.default
+    id: 19407492739072
+    text: Auntie's Stew
+    sources:
+    - 1942af17ea9ee25458764e015adadfa7:defaultMealName
+  - table: Items
+    key: meal.plain_meal
+    id: 19407513710592
+    text: Plain Meal
+    sources:
+    - 53643c58f819d0c43914646681fede72:None.None
+  - table: Items
+    key: meal.plain_cake
+    id: 19407513710593
+    text: Plain Cake
+    sources:
+    - 53643c58f819d0c43914646681fede72:None.Sweet
+  - table: Items
+    key: meal.plain_salad
+    id: 19407513710594
+    text: Plain Salad
+    sources:
+    - 53643c58f819d0c43914646681fede72:None.Fresh
+  - table: Items
+    key: meal.plain_surprise
+    id: 19407513710595
+    text: Plain Surprise
+    sources:
+    - 53643c58f819d0c43914646681fede72:None.Putrid
+  - table: Items
+    key: meal.plain_roast
+    id: 19407513710596
+    text: Plain Roast
+    sources:
+    - 53643c58f819d0c43914646681fede72:None.Metallic
+  - table: Items
+    key: meal.plain_paella
+    id: 19407513710597
+    text: Plain Paella
+    sources:
+    - 53643c58f819d0c43914646681fede72:None.Marine
+  - table: Items
+    key: meal.shiny_meal
+    id: 19407513710598
+    text: Shiny Meal
+    sources:
+    - 53643c58f819d0c43914646681fede72:ShinyPower.None
+  - table: Items
+    key: meal.shiny_cake
+    id: 19407513710599
+    text: Shiny Cake
+    sources:
+    - 53643c58f819d0c43914646681fede72:ShinyPower.Sweet
+  - table: Items
+    key: meal.shiny_salad
+    id: 19407513710600
+    text: Shiny Salad
+    sources:
+    - 53643c58f819d0c43914646681fede72:ShinyPower.Fresh
+  - table: Items
+    key: meal.shiny_surprise
+    id: 19407513710601
+    text: Shiny Surprise
+    sources:
+    - 53643c58f819d0c43914646681fede72:ShinyPower.Putrid
+  - table: Items
+    key: meal.shiny_roast
+    id: 19407513710602
+    text: Shiny Roast
+    sources:
+    - 53643c58f819d0c43914646681fede72:ShinyPower.Metallic
+  - table: Items
+    key: meal.shiny_paella
+    id: 19407513710603
+    text: Shiny Paella
+    sources:
+    - 53643c58f819d0c43914646681fede72:ShinyPower.Marine
+  - table: Items
+    key: meal.hearty_meal
+    id: 19407513710604
+    text: Hearty Meal
+    sources:
+    - 53643c58f819d0c43914646681fede72:IngredientPower.None
+  - table: Items
+    key: meal.hearty_cake
+    id: 19407513710605
+    text: Hearty Cake
+    sources:
+    - 53643c58f819d0c43914646681fede72:IngredientPower.Sweet
+  - table: Items
+    key: meal.hearty_salad
+    id: 19407513710606
+    text: Hearty Salad
+    sources:
+    - 53643c58f819d0c43914646681fede72:IngredientPower.Fresh
+  - table: Items
+    key: meal.hearty_surprise
+    id: 19407513710607
+    text: Hearty Surprise
+    sources:
+    - 53643c58f819d0c43914646681fede72:IngredientPower.Putrid
+  - table: Items
+    key: meal.hearty_roast
+    id: 19407513710608
+    text: Hearty Roast
+    sources:
+    - 53643c58f819d0c43914646681fede72:IngredientPower.Metallic
+  - table: Items
+    key: meal.hearty_paella
+    id: 19407513710609
+    text: Hearty Paella
+    sources:
+    - 53643c58f819d0c43914646681fede72:IngredientPower.Marine
+  - table: Items
+    key: meal.wild_meal
+    id: 19407513710610
+    text: Wild Meal
+    sources:
+    - 53643c58f819d0c43914646681fede72:EncounterPower.None
+  - table: Items
+    key: meal.wild_cake
+    id: 19407513710611
+    text: Wild Cake
+    sources:
+    - 53643c58f819d0c43914646681fede72:EncounterPower.Sweet
+  - table: Items
+    key: meal.wild_salad
+    id: 19407513710612
+    text: Wild Salad
+    sources:
+    - 53643c58f819d0c43914646681fede72:EncounterPower.Fresh
+  - table: Items
+    key: meal.wild_surprise
+    id: 19407513710613
+    text: Wild Surprise
+    sources:
+    - 53643c58f819d0c43914646681fede72:EncounterPower.Putrid
+  - table: Items
+    key: meal.wild_roast
+    id: 19407513710614
+    text: Wild Roast
+    sources:
+    - 53643c58f819d0c43914646681fede72:EncounterPower.Metallic
+  - table: Items
+    key: meal.wild_paella
+    id: 19407513710615
+    text: Wild Paella
+    sources:
+    - 53643c58f819d0c43914646681fede72:EncounterPower.Marine
+  - table: Items
+    key: meal.timeless_meal
+    id: 19407513710616
+    text: Timeless Meal
+    sources:
+    - 53643c58f819d0c43914646681fede72:ChronoPower.None
+  - table: Items
+    key: meal.timeless_cake
+    id: 19407513710617
+    text: Timeless Cake
+    sources:
+    - 53643c58f819d0c43914646681fede72:ChronoPower.Sweet
+  - table: Items
+    key: meal.timeless_salad
+    id: 19407513710618
+    text: Timeless Salad
+    sources:
+    - 53643c58f819d0c43914646681fede72:ChronoPower.Fresh
+  - table: Items
+    key: meal.timeless_surprise
+    id: 19407513710619
+    text: Timeless Surprise
+    sources:
+    - 53643c58f819d0c43914646681fede72:ChronoPower.Putrid
+  - table: Items
+    key: meal.timeless_roast
+    id: 19407513710620
+    text: Timeless Roast
+    sources:
+    - 53643c58f819d0c43914646681fede72:ChronoPower.Metallic
+  - table: Items
+    key: meal.timeless_paella
+    id: 19407513710621
+    text: Timeless Paella
+    sources:
+    - 53643c58f819d0c43914646681fede72:ChronoPower.Marine
+  - table: Items
+    key: meal.sticky_meal
+    id: 19407513710622
+    text: Sticky Meal
+    sources:
+    - 53643c58f819d0c43914646681fede72:CapturePower.None
+  - table: Items
+    key: meal.sticky_cake
+    id: 19407513710623
+    text: Sticky Cake
+    sources:
+    - 53643c58f819d0c43914646681fede72:CapturePower.Sweet
+  - table: Items
+    key: meal.sticky_salad
+    id: 19407513710624
+    text: Sticky Salad
+    sources:
+    - 53643c58f819d0c43914646681fede72:CapturePower.Fresh
+  - table: Items
+    key: meal.sticky_surprise
+    id: 19407513710625
+    text: Sticky Surprise
+    sources:
+    - 53643c58f819d0c43914646681fede72:CapturePower.Putrid
+  - table: Items
+    key: meal.sticky_roast
+    id: 19407513710626
+    text: Sticky Roast
+    sources:
+    - 53643c58f819d0c43914646681fede72:CapturePower.Metallic
+  - table: Items
+    key: meal.sticky_paella
+    id: 19407513710627
+    text: Sticky Paella
+    sources:
+    - 53643c58f819d0c43914646681fede72:CapturePower.Marine
+  - table: Items
+    key: meal.soothing_meal
+    id: 19407513710628
+    text: Soothing Meal
+    sources:
+    - 53643c58f819d0c43914646681fede72:SoothingPower.None
+  - table: Items
+    key: meal.soothing_cake
+    id: 19407513710629
+    text: Soothing Cake
+    sources:
+    - 53643c58f819d0c43914646681fede72:SoothingPower.Sweet
+  - table: Items
+    key: meal.soothing_salad
+    id: 19407513710630
+    text: Soothing Salad
+    sources:
+    - 53643c58f819d0c43914646681fede72:SoothingPower.Fresh
+  - table: Items
+    key: meal.soothing_surprise
+    id: 19407513710631
+    text: Soothing Surprise
+    sources:
+    - 53643c58f819d0c43914646681fede72:SoothingPower.Putrid
+  - table: Items
+    key: meal.soothing_roast
+    id: 19407513710632
+    text: Soothing Roast
+    sources:
+    - 53643c58f819d0c43914646681fede72:SoothingPower.Metallic
+  - table: Items
+    key: meal.soothing_paella
+    id: 19407513710633
+    text: Soothing Paella
+    sources:
+    - 53643c58f819d0c43914646681fede72:SoothingPower.Marine
+  labelLinks:
+  - label: 2789a27a1ab916046831d93a12aad9c7:Slot 1/Slot Empty/Text (TMP)
+    id: 41476812864
+  - label: 2789a27a1ab916046831d93a12aad9c7:Slot 1/Slot Empty/Text (TMP) (1)
+    id: 41476812832
+  - label: 99836d650fa4c5044bb65390e0eb05dd:ResultResource/Name
+    id: 41476812866
+  - label: 015b3e520744b904faad3162af534b02:Option/Name
+    id: 41476812865
+  - label: 7793e8cfe69d2994e9b40ab0fa3d947b:Player/Main Camera/Canvas/Text (TMP)
+    id: 41401315328
+  - label: e1cb42dc39cdc5949a0cce31b58e01bf:UI Canvas/Capture Panel/Timer
+    id: 41476812867
+  - label: a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Description
+    id: 41476812822
+  - label: a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Modifier
+    id: 41476812823
+  - label: a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Scents/Metallic
+    id: 41476812817
+  - label: a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Scents/Marine
+    id: 41476812818
+  - label: a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Scents/Putrid
+    id: 41476812819
+  - label: a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Scents/Sweet
+    id: 41476812820
+  - label: a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Scents/Fresh
+    id: 41476812821
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Put All/Text
+      (TMP)
+    id: 41472618496
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Take All/Text
+      (TMP)
+    id: 41476812800
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/ProcessButton/Transform/Text
+      (TMP)
+    id: 41476812801
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Text (TMP)
+    id: 41476812802
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Text (TMP)
+      (1)
+    id: 41476812803
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Inventory/Text
+      (TMP)
+    id: 41476812804
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Inventory (1)/Text
+      (TMP)
+    id: 41476812805
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/ResultPanel/Button/Text
+      (TMP)
+    id: 41476812806
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/ResultPanel/Text
+      (TMP) (2)
+    id: 41476812807
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Shop Panel/Title
+    id: 41476812808
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Shop Panel/Stews/Text (TMP)
+    id: 41476812809
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Shop Panel/Close/Text (TMP)
+    id: 41476812810
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Shop Panel/Close/Image/Text
+      (TMP)
+    id: 41476812811
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Shop Panel/Purchase Panel/Purchase/Text
+      (TMP)
+    id: 41476812812
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Buttons/Panel/Cook
+      button/Text (TMP)
+    id: 41476812813
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Text (TMP)
+    id: 41476812814
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Text (TMP) (1)
+    id: 41476812804
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/TimePowers/TimeLabel
+    id: 41476812815
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/TimePowers/StinkLabel
+    id: 41476812816
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Metallic
+    id: 41476812817
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Marine
+    id: 41476812818
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Putrid
+    id: 41476812819
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Sweet
+    id: 41476812820
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Fresh
+    id: 41476812821
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Scents/Metallic
+    id: 41476812817
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Scents/Marine
+    id: 41476812818
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Scents/Putrid
+    id: 41476812819
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Scents/Sweet
+    id: 41476812820
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Scents/Fresh
+    id: 41476812821
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Description
+    id: 41476812822
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/TimeLabel
+    id: 41476812815
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/PowersLabel
+    id: 41476812823
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Title
+    id: 41476812824
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Accept/Text (TMP)
+    id: 41476812825
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Deny/Text (TMP)
+    id: 41476812826
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/SortingButtons/Button/Text
+      (TMP)
+    id: 41476812827
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/SortingButtons/Button
+      (1)/Text (TMP)
+    id: 41476812828
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/SortingButtons/Button
+      (2)/Text (TMP)
+    id: 41476812829
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Text (TMP)#2
+    id: 41476812830
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/Text (TMP)
+    id: 41476812831
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/Start/Text (TMP)
+    id: 41476812832
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/TimePowers/TimeLabel
+    id: 41476812815
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/TimePowers/StinkLabel
+    id: 41476812816
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/Scents/Metallic
+    id: 41476812817
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/Scents/Marine
+    id: 41476812818
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/Scents/Putrid
+    id: 41476812819
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/Scents/Sweet
+    id: 41476812820
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/Scents/Fresh
+    id: 41476812821
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Tool Warning/Start/Text (TMP)
+    id: 41476812833
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Tool Warning/Go Back/Text (TMP)
+    id: 41476812834
+  - label: 33cb2889411f82e4c82d07c33458459c:HubCanvas/Tool Warning/Text (TMP)
+    id: 41476812835
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Map Page/Text (TMP)
+    id: 41476812837
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Menu Page/Button/Text
+      (TMP)
+    id: 41476812838
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Menu Page/Button (1)/Text
+      (TMP)
+    id: 41476812839
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Menu Page/Button (2)/Text
+      (TMP)
+    id: 41476812840
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Inventory Page/Inventory/InventoryNavigation/Creatures/Text
+      (TMP)
+    id: 41476812841
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Inventory Page/Inventory/InventoryNavigation/Tools/Text
+      (TMP)
+    id: 41476812842
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Inventory Page/Inventory/InventoryNavigation/Resources/Text
+      (TMP)
+    id: 41476812843
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Inventory Page/Descriptions/Label
+    id: 41476812822
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/CritterDex Panel/PageContainer/CritterPage/DescriptionLabel
+    id: 41476812822
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/CritterDex Panel/PageContainer/CritterPage/FavScentTitle
+    id: 41476812844
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/CritterDex Panel/PageContainer/CritterPage/HatedScent
+    id: 41476812845
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/CritterDex Panel/PageContainer/CritterPage/Family
+      Popup/Description (1)
+    id: 41476812846
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Navigation/Inventory/Text
+      (TMP)
+    id: 41476812804
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Navigation/Notes/Text
+      (TMP)
+    id: 41476812847
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Navigation/Map/Text (TMP)
+    id: 41476812848
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Navigation/Settings/Text
+      (TMP)
+    id: 41476812849
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Scents/Metallic
+    id: 41476812817
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Scents/Marine
+    id: 41476812818
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Scents/Putrid
+    id: 41476812819
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Scents/Sweet
+    id: 41476812820
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Scents/Fresh
+    id: 41476812821
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/TimeLabel
+    id: 41476812815
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/PowersLabel
+    id: 41476812823
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Title
+    id: 41476812850
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/StewInventory/StewInventory/Title
+    id: 41476812851
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Next Button/Text (TMP)
+    id: 41476812852
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Title#2
+    id: 41476812853
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Final Reward/Text
+      (TMP)
+    id: 41476812854
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Total
+      Critters/Text (TMP)
+    id: 41476812855
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Milestone/Text
+      (TMP)
+    id: 41476812855
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Different
+      Species/Text (TMP)
+    id: 41476812856
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/New
+      Species/Text (TMP)
+    id: 41476812857
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Radiant
+      Caught/Text (TMP)
+    id: 41476812858
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Shining
+      Caught/Text (TMP)
+    id: 41476812859
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Sparkling
+      Caught/Text (TMP)
+    id: 41476812860
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Regulars
+      Caught/Text (TMP)
+    id: 41476812861
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Welcome/Panel/Text (TMP) (1)
+    id: 41476812862
+  - label: aaf9ade364c62254ab8cb842884ef839:Overlay/Welcome/Panel/Button/Text (TMP)
+    id: 41476812863
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/MenuPanel/Panel/New Game/Text
+      (TMP)
+    id: 41476812868
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/MenuPanel/Panel/Load/Text (TMP)
+    id: 41476812869
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/MenuPanel/Panel/Settings/Text
+      (TMP)
+    id: 41476812838
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/MenuPanel/Panel/Exit/Text (TMP)
+    id: 41476812870
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/MenuPanel/Panel/Start (1)/Text
+      (TMP)
+    id: 41476812838
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Graphics
+      Separator/Name
+    id: 19409514393627
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Resolution/Name
+    id: 41476812871
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Graphics
+      Quality/Name
+    id: 41476812865
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/VSync/Name
+    id: 41476812872
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Audio
+      Separator/Name
+    id: 19409514393628
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Master
+      Volume/Name
+    id: 41476812873
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Music
+      Volume/Name
+    id: 41476812874
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Effects
+      Volume/Name
+    id: 41476812875
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Mouse
+      Sensitivity/Name
+    id: 41476812876
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Lamguage/Name
+    id: 41476812877
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/ShopItem
+      (1)/Name
+    id: 19409514393629
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/Panel/Buttons/LoadButton/Text
+      (TMP)
+    id: 41476812878
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/Panel/Buttons/LoadButton/Slot
+      Empty/Text (TMP)
+    id: 41476812864
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/Panel/Buttons/LoadButton/Slot
+      Empty/Text (TMP) (1)
+    id: 41476812832
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/Text (TMP)
+    id: 41476812879
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/Yes/Text
+      (TMP)
+    id: 41476812880
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/Yes/Slot
+      Empty/Text (TMP)
+    id: 41476812864
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/Yes/Slot
+      Empty/Text (TMP) (1)
+    id: 41476812832
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/No/Text
+      (TMP)
+    id: 41476812881
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/No/Slot
+      Empty/Text (TMP)
+    id: 41476812864
+  - label: 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/No/Slot
+      Empty/Text (TMP) (1)
+    id: 41476812832
+  - label: d4de8f2a6a1725e428bf5cc63f2a8855:Button (1)/Text (TMP)
+    id: 41476812828

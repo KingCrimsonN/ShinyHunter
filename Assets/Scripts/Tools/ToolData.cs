@@ -12,6 +12,12 @@ public class ToolData : ScriptableObject
     public Sprite icon;
     [TextArea] public string description;
 
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
+
+    /// <summary>The texts above in the current language - for anything shown to the player.</summary>
+    public string DisplayName => textLinks.Get(toolName);
+    public string DisplayDescription => textLinks.Get(description);
+
     [Header("Stacking")]
     [Tooltip("Max amount of this item that can sit in a single inventory slot. Use 1 for non-stackable tools like the stick.")]
     [Min(1)] public int maxStack = 1;

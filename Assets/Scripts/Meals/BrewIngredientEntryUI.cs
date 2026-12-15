@@ -26,7 +26,7 @@ public class BrewIngredientEntryUI : MonoBehaviour, IBeginDragHandler, IDragHand
         Resource = resource;
 
         if (icon != null) icon.sprite = resource.icon;
-        if (nameText != null) nameText.text = resource.resourceName;
+        if (nameText != null) nameText.text = resource.DisplayName;
         if (countText != null) countText.text = "x" + count;
         if (rarityBadge != null) rarityBadge.Set(resource);
 

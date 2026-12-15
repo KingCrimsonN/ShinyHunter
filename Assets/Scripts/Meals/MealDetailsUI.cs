@@ -53,6 +53,7 @@ public class MealDetailsUI : MonoBehaviour
     [Tooltip("Optional hint shown while there's nothing to show (e.g. an empty cauldron).")]
     [SerializeField] private TMP_Text emptyHintText;
     [SerializeField] private string emptyHint = "Add ingredients to preview the meal";
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
 
     private readonly List<MealModifierRowUI> rows = new List<MealModifierRowUI>();
 
@@ -85,7 +86,7 @@ public class MealDetailsUI : MonoBehaviour
         if (emptyHintText != null)
         {
             emptyHintText.gameObject.SetActive(true);
-            emptyHintText.text = hint ?? emptyHint;
+            emptyHintText.text = hint ?? textLinks.Get(emptyHint);
         }
 
         SetImage(icon, null);

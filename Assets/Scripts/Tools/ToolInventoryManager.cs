@@ -159,7 +159,7 @@ public class ToolInventoryManager : MonoBehaviour, ISaveable
     public string GetToolDescription(int index)
     {
         if (!IsValidIndex(index) || slots[index].data == null) return string.Empty;
-        return slots[index].data.description;
+        return slots[index].data.DisplayDescription;
     }
 
     /// <summary>Total of a given tool across ALL slots - "how many do I already have" (shop, etc), not just whatever's in one slot.</summary>
@@ -203,7 +203,7 @@ public class ToolInventoryManager : MonoBehaviour, ISaveable
             if (slot.data != null) filled.Add((slot.data, slot.count));
 
         filled = filled
-            .OrderBy(entry => entry.data.toolName, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(entry => entry.data.DisplayName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
         for (int i = 0; i < slots.Length; i++)

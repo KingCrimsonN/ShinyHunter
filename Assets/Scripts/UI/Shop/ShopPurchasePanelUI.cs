@@ -63,9 +63,9 @@ public class ShopPurchasePanelUI : MonoBehaviour
         quantity = 1;
 
         if (icon != null) icon.sprite = entry.item.icon;
-        if (nameText != null) nameText.text = entry.item.toolName;
-        if (descriptionText != null) descriptionText.text = entry.item.description;
-        if (feedbackText != null) feedbackText.text = CanAffordOne() ? string.Empty : "Not enough money!";
+        if (nameText != null) nameText.text = entry.item.DisplayName;
+        if (descriptionText != null) descriptionText.text = entry.item.DisplayDescription;
+        if (feedbackText != null) feedbackText.text = CanAffordOne() ? string.Empty : GameTexts.NotEnoughMoney;
 
         RefreshDisplay();
 
@@ -145,7 +145,7 @@ public class ShopPurchasePanelUI : MonoBehaviour
 
         if (!MoneyManager.Instance.TrySpendMoney(totalCost))
         {
-            if (feedbackText != null) feedbackText.text = "Not enough money!";
+            if (feedbackText != null) feedbackText.text = GameTexts.NotEnoughMoney;
             return;
         }
 
@@ -154,7 +154,7 @@ public class ShopPurchasePanelUI : MonoBehaviour
         if (leftover > 0)
         {
             MoneyManager.Instance.AddMoney(leftover * currentEntry.pricePerUnit);
-            if (feedbackText != null) feedbackText.text = $"Inventory full - refunded {leftover}.";
+            if (feedbackText != null) feedbackText.text = GameTexts.InventoryFullRefund(leftover);
         }
 
         // Sprite temp = shopKeeperPortrait.sprite;

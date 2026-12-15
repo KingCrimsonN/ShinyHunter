@@ -37,7 +37,7 @@ public class BrewCauldronSlotUI : MonoBehaviour, IDropHandler, IPointerClickHand
             icon.sprite = resource != null ? resource.icon : null;
             icon.enabled = resource != null;
         }
-        if (nameText != null) nameText.text = resource != null ? resource.resourceName : string.Empty;
+        if (nameText != null) nameText.text = resource != null ? resource.DisplayName : string.Empty;
         if (rarityBadge != null) rarityBadge.Set(resource); // a null resource (empty slot) hides it
         closeButton.gameObject.SetActive(resource != null && unlocked);
     }

@@ -1914,3 +1914,72 @@ All dex art/colors live on the `CritterFrames` asset; the sprites were assigned 
   Dialogue "already started" IS saved (otherwise intros replay every load).
 - Without the menu (Play from a scene in the editor) there's no slot and nothing is saved, unless
   `SaveManager.slotWithoutMenu` is set.
+
+## Save slots: no renaming, New Game always picks a slot
+
+- Slot renaming removed (menu, `SaveSystem.RenameSlot`, `SaveSlotInfo.name`). Slots are always "Save Slot N"; a name
+  stored in an older save is ignored on load. Supersedes "New Game takes the first EMPTY slot" above.
+- New Game always opens the slot menu. Clicking an empty slot starts at once, a taken one opens the overwrite prompt
+  (Cancel has the focus). Without a prompt assigned it refuses and logs an error - it never overwrites unasked. A
+  slot file that exists but can't be read looks empty, but still prompts.
+- Row focus (highlight) and row click (act) are separate callbacks, or moving through the rows with a gamepad would
+  start games.
+- `HoldToConfirmButton` has an empty `OnPointerClick` on purpose: the delete button sits inside the row's Button and
+  Unity bubbles unhandled clicks to the parent, so releasing after a delete would have started a game in that slot.
+
+## World-size tiling shader
+
+- Multiplying UVs by the object's scale (the first attempt, `Tiling Shader.shadergraph`) only works on faces whose U/V
+  happen to run along X/Y - not a cube's sides or top, not imported meshes. `WorldSizeTiling` projects by position in
+  metres instead. Only for tileable textures: atlases/painted props need their UVs.
+- Shader Graph with one Custom Function node: URP keeps handling lighting, shadows, lightmaps and SSAO. The normal is
+  output in world space, so meshes need no tangents.
+- Object mode reads the object's matrix, which static batching bakes away: on "Batching Static" objects the texture
+  keeps its size in builds but may shift or turn. Use World Aligned for those, or untick Batching Static.
+
+## Main menu navigation: one focus for mouse, keyboard and controller
+
+- The Load button is gone: choosing a slot acts at once in both modes. Supersedes "in Load mode a click selects". Empty
+  rows are disabled when loading, so navigation skips them.
+- `MenuNavigation` keeps exactly one focused control. Hovering focuses (only while the mouse moves, so a resting mouse
+  doesn't fight the keyboard), and it clears the separate hover look at runtime - otherwise a button under a resting
+  mouse stays lit while the focus is elsewhere. Editing a button's Highlighted colour/sprite therefore only matters when
+  it has no Selected one.
+- Slot rows, the overwrite prompt and the settings list use explicit links: automatic navigation can't reach the delete
+  button inside a row, and could wander from the prompt to the rows behind it. The main buttons stay Automatic.
+- Back uses its own InputAction, whose callback runs before the EventSystem's Update. That's why `SettingsMenuUI.Back`
+  still sees an open dropdown list and closes only that.
+- Settings rows are dark, and a tint multiplies, so tinting can't show focus there: one highlight image moves between
+  rows instead. Dropdown list items had a black background with the same problem (fixed in code).
+
+## Localization: the package, and a collector that only reads
+
+- Unity's Localization package over I2 (no update since 2024) or our own CSV system: translator import/export, plurals
+  and editor tools come with it.
+- `LocalizationTextCollector` COPIES text; assets, prefabs and scenes stay as they are, so the game works the same until
+  each part is switched to the tables. Until then English is edited in the assets, then collected again.
+- The same text in one table is one entry: the four rarities of an ingredient share their name and description, and
+  "Close" is translated once. If two uses need different translations, they need a second entry.
+- `CollectedTextLog` remembers the text and its places. A re-run matches by text first, then by place, so inserting a
+  dialogue line doesn't shift the translations of the lines after it. English edited in a table is never overwritten, and
+  entries deleted from a table aren't added again (that's how to get rid of a placeholder).
+- Labels a script refers to are skipped: what's typed in them is a placeholder. A leftover script on a fixed label hides
+  it from the tool - see the skipped list in the report.
+- The computer's language is not used at startup (no System Locale Selector): the game's own Settings will choose.
+  Missing translations fall back to English.
+- `Hub_new` is in the build list but nothing loads it, so it's skipped.
+
+## Localization: how the game reads the tables
+
+- Fixed labels use the package's Localize String Event, added by `LocalizationTextLinker` rather than by hand. It shows
+  the TABLE's text, so after changing a label's English the tool has to run again. Labels linked by hand to another
+  entry are kept (`CollectedTextLog.labelLinks` tells them apart).
+- Data keeps its plain string fields plus a hidden `TextLinks`, instead of `LocalizedString` fields: writing dialogue in
+  the assets stays easy. Links are found by a hash of the English text, not by index, so editing or reordering lines can
+  never show another line's translation - an edited text just shows in English until the tool runs.
+- Texts that were in C# live in one asset (`GameTexts`), not on each UI component: one place to edit, no prefab wiring.
+- Meal names: every finished name ("Shiny Cake") is its own entry, since word order and gender differ per language.
+  Meals still save the English name; `MealInstance.nameLinks` translates it when shown, so old meals follow the language.
+- "Sparkling {0}" and "{0} {1}" (family + power) are formats, so a translation can change the order.
+- The collector switches off the editor's language preview first, or previewed Spanish would be collected as English.
+- Localization initializes synchronously, so labels don't show English on the first frame.

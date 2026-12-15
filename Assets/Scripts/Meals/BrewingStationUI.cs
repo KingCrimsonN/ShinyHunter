@@ -203,8 +203,8 @@ public class BrewingStationUI : MonoBehaviour
 
         if (brewWarningText != null)
         {
-            if (bowlsFull) brewWarningText.text = "All bowls are full - free one up before brewing.";
-            else if (!hasIngredients) brewWarningText.text = "Add at least one ingredient.";
+            if (bowlsFull) brewWarningText.text = GameTexts.BowlsFull;
+            else if (!hasIngredients) brewWarningText.text = GameTexts.NoIngredients;
             else brewWarningText.text = string.Empty;
         }
     }

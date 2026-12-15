@@ -63,6 +63,7 @@ public class MealCalculationConfig : ScriptableObject
     [Tooltip("Shown as the meal's name. This meal is never stored in a bowl and never used up - it's the fallback when the player has nothing better to take.")]
     [FormerlySerializedAs("defaultStewName")]
     public string defaultMealName = "Auntie's Meal";
+    [HideInInspector] public TextLinks textLinks = new TextLinks();
     [Tooltip("Expedition time this meal gives, in seconds. Keep it modest so brewing a real meal is worth it.")]
     [FormerlySerializedAs("defaultStewTimeSeconds")]
     public float defaultMealTimeSeconds = 120f;

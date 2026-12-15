@@ -27,6 +27,11 @@ public class CritterFrames : ScriptableObject
         "Cold-blooded - fish, reptiles and amphibians.",
     };
 
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
+
+    /// <summary>The family pop-up's text in the current language.</summary>
+    public string GetFamilyDescription(IngredientFamily family) => textLinks.Get(Pick(familyDescriptions, (int)family, family.ToString()));
+
     [Header("Scents - index = ScentType: Sweet, Fresh, Putrid, Metallic, Marine")]
     public Sprite[] favoriteScentIcons = new Sprite[5];
     public Sprite[] hatedScentIcons = new Sprite[5];

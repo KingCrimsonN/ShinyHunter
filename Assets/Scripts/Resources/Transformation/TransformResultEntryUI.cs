@@ -15,7 +15,7 @@ public class TransformResultEntryUI : MonoBehaviour, IPointerEnterHandler, IPoin
     public void Set(ResourceData resource, int amount)
     {
         if (icon != null) icon.sprite = resource.icon;
-        if (nameText != null) nameText.text = resource.resourceName;
+        if (nameText != null) nameText.text = resource.DisplayName;
         if (countText != null) countText.text = "x" + amount;
         if (rarityBadge != null) rarityBadge.Set(resource);
     }

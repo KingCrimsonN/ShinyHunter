@@ -15,7 +15,7 @@ public class RunStatsUI : MonoBehaviour
     public void DisplayStats(RunStats stats, int milestoneThreshold)
     {
         if (totalCaughtText != null) totalCaughtText.text = stats.totalCaught.ToString();
-        if (milestoneText != null) milestoneText.text = stats.totalCaught >= milestoneThreshold ? "Yes" : "No";
+        if (milestoneText != null) milestoneText.text = GameTexts.YesOrNo(stats.totalCaught >= milestoneThreshold);
         if (differentSpeciesText != null) differentSpeciesText.text = stats.differentSpecies.ToString();
         if (newSpeciesText != null) newSpeciesText.text = stats.newSpeciesDiscovered.ToString();
         if (finalRewardText != null) finalRewardText.text = stats.finalReward.ToString("N0");

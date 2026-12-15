@@ -1,0 +1,1442 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af59fc206e31f634e8bb120c5100b091, type: 3}
+  m_Name: CollectedText
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::CollectedTextLog
+  skippedScenes:
+  - Assets/Scenes/Hub_new.unity
+  entries:
+  - table: UI
+    key: press_e_to_interact
+    id: 41401315328
+    text: Press E to Interact
+    sources:
+    - 7793e8cfe69d2994e9b40ab0fa3d947b:Player/Main Camera/Canvas/Text (TMP)
+  - table: UI
+    key: put_all
+    id: 41472618496
+    text: Put All
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Put All/Text (TMP)
+  - table: UI
+    key: take_all
+    id: 41476812800
+    text: Take All
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Take All/Text (TMP)
+  - table: UI
+    key: process
+    id: 41476812801
+    text: Process
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/ProcessButton/Transform/Text
+      (TMP)
+  - table: UI
+    key: processing_table
+    id: 41476812802
+    text: Processing Table
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Text (TMP)
+  - table: UI
+    key: processing_queue
+    id: 41476812803
+    text: Processing Queue
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Text (TMP) (1)
+  - table: UI
+    key: inventory
+    id: 41476812804
+    text: Inventory
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Inventory/Text (TMP)
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Text (TMP) (1)
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Navigation/Inventory/Text (TMP)
+  - table: UI
+    key: paddock
+    id: 41476812805
+    text: Paddock
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/Inventory (1)/Text
+      (TMP)
+  - table: UI
+    key: store_it
+    id: 41476812806
+    text: Store it
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/ResultPanel/Button/Text
+      (TMP)
+  - table: UI
+    key: new_ingredients
+    id: 41476812807
+    text: New Ingredients
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Transform Panel/ResultPanel/Text
+      (TMP) (2)
+  - table: UI
+    key: shop
+    id: 41476812808
+    text: SHOP
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Shop Panel/Title
+  - table: UI
+    key: coming_soon
+    id: 41476812809
+    text: Coming Soon
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Shop Panel/Stews/Text (TMP)
+  - table: UI
+    key: close
+    id: 41476812810
+    text: Close
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Shop Panel/Close/Text (TMP)
+  - table: UI
+    key: esc
+    id: 41476812811
+    text: Esc
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Shop Panel/Close/Image/Text (TMP)
+  - table: UI
+    key: purchase
+    id: 41476812812
+    text: Purchase
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Shop Panel/Purchase Panel/Purchase/Text
+      (TMP)
+  - table: UI
+    key: cook
+    id: 41476812813
+    text: Cook!
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Buttons/Panel/Cook button/Text
+      (TMP)
+  - table: UI
+    key: aunties_kitchen
+    id: 41476812814
+    text: "Auntie\u2019s Kitchen"
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Text (TMP)
+  - table: UI
+    key: time
+    id: 41476812815
+    text: 'Time:'
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/TimePowers/TimeLabel
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/TimeLabel
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/TimePowers/TimeLabel
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/TimeLabel
+  - table: UI
+    key: stink_powers
+    id: 41476812816
+    text: 'Stink powers:'
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/TimePowers/StinkLabel
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/TimePowers/StinkLabel
+  - table: UI
+    key: metallic
+    id: 41476812817
+    text: Metallic
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Metallic
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Scents/Metallic
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/Scents/Metallic
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Scents/Metallic
+    - a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Scents/Metallic
+  - table: UI
+    key: marine
+    id: 41476812818
+    text: Marine
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Marine
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Scents/Marine
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/Scents/Marine
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Scents/Marine
+    - a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Scents/Marine
+  - table: UI
+    key: putrid
+    id: 41476812819
+    text: Putrid
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Putrid
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Scents/Putrid
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/Scents/Putrid
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Scents/Putrid
+    - a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Scents/Putrid
+  - table: UI
+    key: sweet
+    id: 41476812820
+    text: Sweet
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Sweet
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Scents/Sweet
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/Scents/Sweet
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Scents/Sweet
+    - a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Scents/Sweet
+  - table: UI
+    key: fresh
+    id: 41476812821
+    text: Fresh
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview/Scents/Fresh
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Scents/Fresh
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG/Scents/Fresh
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Scents/Fresh
+    - a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Scents/Fresh
+  - table: UI
+    key: description
+    id: 41476812822
+    text: Description
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Description
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Inventory Page/Descriptions/Label
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/CritterDex Panel/PageContainer/CritterPage/DescriptionLabel
+    - a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Description
+  - table: UI
+    key: stinkpowers
+    id: 41476812823
+    text: 'Stinkpowers:'
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/PowersLabel
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/PowersLabel
+    - a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI/FilledState/Modifier
+  - table: UI
+    key: dinners_ready
+    id: 41476812824
+    text: "Dinner\u2019s ready!"
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Title
+  - table: UI
+    key: save
+    id: 41476812825
+    text: Save
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Accept/Text (TMP)
+  - table: UI
+    key: dump
+    id: 41476812826
+    text: Dump
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up/Deny/Text (TMP)
+  - table: UI
+    key: stats
+    id: 41476812827
+    text: Stats
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/SortingButtons/Button/Text
+      (TMP)
+  - table: UI
+    key: family
+    id: 41476812828
+    text: Family
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/SortingButtons/Button
+      (1)/Text (TMP)
+    - d4de8f2a6a1725e428bf5cc63f2a8855:Button (1)/Text (TMP)
+  - table: UI
+    key: rarity
+    id: 41476812829
+    text: Rarity
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/SortingButtons/Button
+      (2)/Text (TMP)
+  - table: UI
+    key: sort_by
+    id: 41476812830
+    text: 'Sort by:'
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Text (TMP)
+  - table: UI
+    key: available_meals
+    id: 41476812831
+    text: Available Meals
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/Text (TMP)
+  - table: UI
+    key: start
+    id: 41476812832
+    text: Start
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/Start/Text (TMP)
+    - 2789a27a1ab916046831d93a12aad9c7:Slot 1/Slot Empty/Text (TMP) (1)
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/Panel/Buttons/LoadButton/Slot
+      Empty/Text (TMP) (1)
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/Yes/Slot Empty/Text
+      (TMP) (1)
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/No/Slot Empty/Text
+      (TMP) (1)
+  - table: UI
+    key: proceed
+    id: 41476812833
+    text: Proceed
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Tool Warning/Start/Text (TMP)
+  - table: UI
+    key: go_back
+    id: 41476812834
+    text: Go Back
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Tool Warning/Go Back/Text (TMP)
+  - table: UI
+    key: you_dont_have_any_capturing_tools
+    id: 41476812835
+    text: 'You don''t have any capturing tools.
+
+      Are you sure you want to go
+      out?'
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Tool Warning/Text (TMP)
+  - table: UI
+    key: add_ingredients_to_preview_the_stew
+    id: 41476812836
+    text: Add ingredients to preview the stew
+    sources:
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Preview:MealDetailsUI.emptyHint
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up:MealDetailsUI.emptyHint
+    - 33cb2889411f82e4c82d07c33458459c:HubCanvas/Exit Panel/BG:MealDetailsUI.emptyHint
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel:MealDetailsUI.emptyHint
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew:MealDetailsUI.emptyHint
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (1):MealDetailsUI.emptyHint
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (2):MealDetailsUI.emptyHint
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (3):MealDetailsUI.emptyHint
+    - a0b8a4d3c95a6fc46aa70e9fabb9b67e:StewUI:MealDetailsUI.emptyHint
+    - d4de8f2a6a1725e428bf5cc63f2a8855:Overlay/ExpeditionStew/MidwayPanel:MealDetailsUI.emptyHint
+    - d4de8f2a6a1725e428bf5cc63f2a8855:Overlay/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew:MealDetailsUI.emptyHint
+    - d4de8f2a6a1725e428bf5cc63f2a8855:Overlay/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (1):MealDetailsUI.emptyHint
+    - d4de8f2a6a1725e428bf5cc63f2a8855:Overlay/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (2):MealDetailsUI.emptyHint
+    - d4de8f2a6a1725e428bf5cc63f2a8855:Overlay/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (3):MealDetailsUI.emptyHint
+    - d4de8f2a6a1725e428bf5cc63f2a8855:HubCanvas/PotionPanel/Preview:MealDetailsUI.emptyHint
+    - d4de8f2a6a1725e428bf5cc63f2a8855:HubCanvas/PotionPanel/Result Popup/Result
+      pop-up:MealDetailsUI.emptyHint
+    - d4de8f2a6a1725e428bf5cc63f2a8855:HubCanvas/Exit Panel/BG:MealDetailsUI.emptyHint
+    - 99c9720ab356a0642a771bea13969a05:Overlay (1)/ExpeditionStew/MidwayPanel:MealDetailsUI.emptyHint
+    - 99c9720ab356a0642a771bea13969a05:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew:MealDetailsUI.emptyHint
+    - 99c9720ab356a0642a771bea13969a05:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (1):MealDetailsUI.emptyHint
+    - 99c9720ab356a0642a771bea13969a05:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (2):MealDetailsUI.emptyHint
+    - 99c9720ab356a0642a771bea13969a05:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (3):MealDetailsUI.emptyHint
+    - 765ae200e5172bb45aff0fc4db6c5d75:Overlay (1)/ExpeditionStew/MidwayPanel:MealDetailsUI.emptyHint
+    - 765ae200e5172bb45aff0fc4db6c5d75:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew:MealDetailsUI.emptyHint
+    - 765ae200e5172bb45aff0fc4db6c5d75:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (1):MealDetailsUI.emptyHint
+    - 765ae200e5172bb45aff0fc4db6c5d75:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (2):MealDetailsUI.emptyHint
+    - 765ae200e5172bb45aff0fc4db6c5d75:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (3):MealDetailsUI.emptyHint
+    - 45eb6049061eff24792950bcbda4dfa6:Overlay (1)/ExpeditionStew/MidwayPanel:MealDetailsUI.emptyHint
+    - 45eb6049061eff24792950bcbda4dfa6:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew:MealDetailsUI.emptyHint
+    - 45eb6049061eff24792950bcbda4dfa6:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (1):MealDetailsUI.emptyHint
+    - 45eb6049061eff24792950bcbda4dfa6:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (2):MealDetailsUI.emptyHint
+    - 45eb6049061eff24792950bcbda4dfa6:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (3):MealDetailsUI.emptyHint
+    - a17d8909b65a8b5459e186ee72d4ba01:Overlay (1)/ExpeditionStew/MidwayPanel:MealDetailsUI.emptyHint
+    - a17d8909b65a8b5459e186ee72d4ba01:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew:MealDetailsUI.emptyHint
+    - a17d8909b65a8b5459e186ee72d4ba01:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (1):MealDetailsUI.emptyHint
+    - a17d8909b65a8b5459e186ee72d4ba01:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (2):MealDetailsUI.emptyHint
+    - a17d8909b65a8b5459e186ee72d4ba01:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (3):MealDetailsUI.emptyHint
+    - 35961c3c933299043a2e5eae3f66fd5e:Overlay (1)/ExpeditionStew/MidwayPanel:MealDetailsUI.emptyHint
+    - 35961c3c933299043a2e5eae3f66fd5e:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew:MealDetailsUI.emptyHint
+    - 35961c3c933299043a2e5eae3f66fd5e:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (1):MealDetailsUI.emptyHint
+    - 35961c3c933299043a2e5eae3f66fd5e:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (2):MealDetailsUI.emptyHint
+    - 35961c3c933299043a2e5eae3f66fd5e:Overlay (1)/StewInventory/StewInventory/Scroll
+      View/Viewport/Content/StewBrew (3):MealDetailsUI.emptyHint
+  - table: UI
+    key: coming_soon_2
+    id: 41476812837
+    text: Coming Soon!
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Map Page/Text (TMP)
+  - table: UI
+    key: settings
+    id: 41476812838
+    text: Settings
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Menu Page/Button/Text (TMP)
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/MenuPanel/Panel/Settings/Text (TMP)
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/MenuPanel/Panel/Start (1)/Text (TMP)
+  - table: UI
+    key: exit_to_main_menu
+    id: 41476812839
+    text: Exit to Main Menu
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Menu Page/Button (1)/Text (TMP)
+  - table: UI
+    key: exit_the_game
+    id: 41476812840
+    text: Exit the game
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Menu Page/Button (2)/Text (TMP)
+  - table: UI
+    key: creatures
+    id: 41476812841
+    text: Creatures
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Inventory Page/Inventory/InventoryNavigation/Creatures/Text
+      (TMP)
+  - table: UI
+    key: tools
+    id: 41476812842
+    text: Tools
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Inventory Page/Inventory/InventoryNavigation/Tools/Text
+      (TMP)
+  - table: UI
+    key: resources
+    id: 41476812843
+    text: Resources
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Inventory Page/Inventory/InventoryNavigation/Resources/Text
+      (TMP)
+  - table: UI
+    key: favorite_scent
+    id: 41476812844
+    text: 'Favorite Scent:'
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/CritterDex Panel/PageContainer/CritterPage/FavScentTitle
+  - table: UI
+    key: hated_scent
+    id: 41476812845
+    text: 'Hated Scent:'
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/CritterDex Panel/PageContainer/CritterPage/HatedScent
+  - table: UI
+    key: family_2
+    id: 41476812846
+    text: 'Family:'
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/CritterDex Panel/PageContainer/CritterPage/Family
+      Popup/Description (1)
+  - table: UI
+    key: notes
+    id: 41476812847
+    text: Notes
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Navigation/Notes/Text (TMP)
+  - table: UI
+    key: map
+    id: 41476812848
+    text: Map
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Navigation/Map/Text (TMP)
+  - table: UI
+    key: menu
+    id: 41476812849
+    text: Menu
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Tablet/Navigation/Settings/Text (TMP)
+  - table: UI
+    key: active_meal
+    id: 41476812850
+    text: Active Meal
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/ExpeditionStew/MidwayPanel/Title
+  - table: UI
+    key: your_meals
+    id: 41476812851
+    text: Your Meals
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/StewInventory/StewInventory/Title
+  - table: UI
+    key: next
+    id: 41476812852
+    text: Next
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Next Button/Text (TMP)
+  - table: UI
+    key: times_up
+    id: 41476812853
+    text: "Time\xB4s Up!"
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Title
+  - table: UI
+    key: final_reward
+    id: 41476812854
+    text: Final Reward
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Final Reward/Text
+      (TMP)
+  - table: UI
+    key: total_critters_caught
+    id: 41476812855
+    text: Total critters caught
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Total
+      Critters/Text (TMP)
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Milestone/Text
+      (TMP)
+  - table: UI
+    key: different_species
+    id: 41476812856
+    text: Different Species
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Different
+      Species/Text (TMP)
+  - table: UI
+    key: new_species
+    id: 41476812857
+    text: New Species
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/New
+      Species/Text (TMP)
+  - table: UI
+    key: radiant
+    id: 41476812858
+    text: Radiant
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Radiant
+      Caught/Text (TMP)
+  - table: UI
+    key: shining
+    id: 41476812859
+    text: Shining
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Shining
+      Caught/Text (TMP)
+  - table: UI
+    key: sparkling
+    id: 41476812860
+    text: Sparkling
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Sparkling
+      Caught/Text (TMP)
+  - table: UI
+    key: common
+    id: 41476812861
+    text: Common
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/RunSummary/Stats Page/Viewport/Content/Regulars
+      Caught/Text (TMP)
+  - table: UI
+    key: welcome_to_the_first_pre_alpha
+    id: 41476812862
+    text: 'Welcome to the first pre-alpha test of Critter Hunt!
+
+
+      How to play:
+
+      AWSD
+      - movement
+
+      Shift - sprint
+
+      E - interact
+
+      Left Click - swing
+      left hand weapon
+
+      Right Click - use right hand item
+
+      Scroll Wheel
+      - change between right hand items
+
+
+      Esc - Pause Menu
+
+      I - Inventory
+
+      J
+      - CritterDex
+
+      M - Map (unfinished)
+
+
+      Speak with your Auntie to
+      get more info!'
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Welcome/Panel/Text (TMP) (1)
+  - table: UI
+    key: let_me_in
+    id: 41476812863
+    text: Let me in!
+    sources:
+    - aaf9ade364c62254ab8cb842884ef839:Overlay/Welcome/Panel/Button/Text (TMP)
+  - table: UI
+    key: empty
+    id: 41476812864
+    text: Empty
+    sources:
+    - 2789a27a1ab916046831d93a12aad9c7:Slot 1/Slot Empty/Text (TMP)
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/Panel/Buttons/LoadButton/Slot
+      Empty/Text (TMP)
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/Yes/Slot Empty/Text
+      (TMP)
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/No/Slot Empty/Text
+      (TMP)
+  - table: UI
+    key: graphics_quality
+    id: 41476812865
+    text: Graphics Quality
+    sources:
+    - 015b3e520744b904faad3162af534b02:Option/Name
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Graphics
+      Quality/Name
+  - table: UI
+    key: resource
+    id: 41476812866
+    text: Resource
+    sources:
+    - 99836d650fa4c5044bb65390e0eb05dd:ResultResource/Name
+  - table: UI
+    key: timer
+    id: 41476812867
+    text: 'Timer:'
+    sources:
+    - e1cb42dc39cdc5949a0cce31b58e01bf:UI Canvas/Capture Panel/Timer
+  - table: UI
+    key: new_game
+    id: 41476812868
+    text: New Game
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/MenuPanel/Panel/New Game/Text (TMP)
+  - table: UI
+    key: load_save
+    id: 41476812869
+    text: Load Save
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/MenuPanel/Panel/Load/Text (TMP)
+  - table: UI
+    key: exit
+    id: 41476812870
+    text: Exit
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/MenuPanel/Panel/Exit/Text (TMP)
+  - table: UI
+    key: resolution
+    id: 41476812871
+    text: Resolution
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Resolution/Name
+  - table: UI
+    key: v_sync
+    id: 41476812872
+    text: V-Sync
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/VSync/Name
+  - table: UI
+    key: master_volume
+    id: 41476812873
+    text: Master Volume
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Master
+      Volume/Name
+  - table: UI
+    key: music_volume
+    id: 41476812874
+    text: Music Volume
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Music
+      Volume/Name
+  - table: UI
+    key: sounds_volume
+    id: 41476812875
+    text: Sounds Volume
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Effects
+      Volume/Name
+  - table: UI
+    key: mouse_sensitivity
+    id: 41476812876
+    text: Mouse Sensitivity
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Mouse
+      Sensitivity/Name
+  - table: UI
+    key: language
+    id: 41476812877
+    text: Language
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu/Dolls/Viewport/Content/Lamguage/Name
+  - table: UI
+    key: load
+    id: 41476812878
+    text: Load
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/Panel/Buttons/LoadButton/Text
+      (TMP)
+  - table: UI
+    key: select_a_save_slot
+    id: 41476812879
+    text: Select a Save Slot
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/Text (TMP)
+  - table: UI
+    key: yes
+    id: 41476812880
+    text: Yes
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/Yes/Text (TMP)
+  - table: UI
+    key: no
+    id: 41476812881
+    text: No
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu/OverwritePrompt/No/Text (TMP)
+  - table: UI
+    key: saved_games
+    id: 41481007104
+    text: Saved Games
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu:SaveSlotMenuUI.loadTitle
+  - table: UI
+    key: choose_a_slot
+    id: 41481007105
+    text: Choose a Slot
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu:SaveSlotMenuUI.newGameTitle
+  - table: UI
+    key: overwrite_0_its_progress_will_be
+    id: 41481007106
+    text: 'Overwrite {0}?
+
+      Its progress will be lost.'
+    sources:
+    - 76802354dfefeac4aab9001912c0a98b:Canvas/SaveMenu:SaveSlotMenuUI.overwriteFormat
+  - table: UI
+    key: fullscreen
+    id: 41481007107
+    text: Fullscreen
+    sources:
+    - '76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu:SettingsMenuUI.windowModeLabels.Array.data[0]'
+  - table: UI
+    key: borderless
+    id: 41481007108
+    text: Borderless
+    sources:
+    - '76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu:SettingsMenuUI.windowModeLabels.Array.data[1]'
+  - table: UI
+    key: windowed
+    id: 41481007109
+    text: Windowed
+    sources:
+    - '76802354dfefeac4aab9001912c0a98b:Canvas/SettingsMenu:SettingsMenuUI.windowModeLabels.Array.data[2]'
+  - table: Creatures
+    key: ugg.name
+    id: 39870394368
+    text: UGG
+    sources:
+    - f02ecfc3f3fe6d24da5b2a80476e65dc:creatureName
+  - table: Creatures
+    key: ugg.description
+    id: 39891365888
+    text: "UGG is short for Unidentified Green Guy, since I truly haven\u2019t yet
+      identified the origin of this critter or how its anatomy works. So far I only
+      know that it\u2019s probably trying to communicate with something beyond the
+      stars with some kind of an unknown language that uses finger movements and
+      high-pitched sounds."
+    sources:
+    - f02ecfc3f3fe6d24da5b2a80476e65dc:description
+  - table: Creatures
+    key: ugg.note
+    id: 39891365889
+    text: "Note from Luc\xEDa: This guy is funny. It just dances around outside looking
+      at the sky and wiggles its shining finger around making cute shapes with the
+      light."
+    sources:
+    - f02ecfc3f3fe6d24da5b2a80476e65dc:note
+  - table: Creatures
+    key: appy.name
+    id: 39891365890
+    text: Appy
+    sources:
+    - 5bdf9943161594c4c9ff1ebf68e12670:creatureName
+  - table: Creatures
+    key: appy.description
+    id: 39891365891
+    text: "This critter is hidden inside of the foul-smelling, rotting apple, but
+      every time I try to get one out, it scuddles away. I haven\u2019t yet discovered
+      its true anatomy or the origin of the drawing on the apple."
+    sources:
+    - 5bdf9943161594c4c9ff1ebf68e12670:description
+  - table: Creatures
+    key: appy.note
+    id: 39891365892
+    text: "Note from Luc\xEDa: I don\u2019t like this one. The drawing on the apple
+      scares me and its so annoying! It\u2019s always chasing me and poking me with
+      its creepy legs. Yuck!"
+    sources:
+    - 5bdf9943161594c4c9ff1ebf68e12670:note
+  - table: Creatures
+    key: bee.name
+    id: 39891365893
+    text: Bee
+    sources:
+    - 9c4f5e921d7e4b8448e1eb0aa973cfc7:creatureName
+  - table: Creatures
+    key: bee.description
+    id: 39891365894
+    text: "I don\u2019t yet know if this is a bee-shaped fairy or just a mutated,
+      magical kind of bee. Either way, its sweet tooth knows no limits and its body
+      transforms the honey and sugar it eats into a very potent jelly. The sting
+      is very hurtful and can leave a mark for months."
+    sources:
+    - 9c4f5e921d7e4b8448e1eb0aa973cfc7:description
+  - table: Creatures
+    key: bee.note
+    id: 39891365895
+    text: "Note from Luc\xEDa: At first I thought it was cute because of its pink
+      cheeks and big eyes, but the more I look at it the less I like it. It looks
+      like a human girl and it\u2019s always happy, so it\u2019s a bit creepy."
+    sources:
+    - 9c4f5e921d7e4b8448e1eb0aa973cfc7:note
+  - table: Creatures
+    key: sweetmeat.name
+    id: 39895560192
+    text: Sweetmeat
+    sources:
+    - 5491d105769d7374b89617450a15e367:creatureName
+  - table: Creatures
+    key: sweetmeat.description
+    id: 39895560193
+    text: It appears to be a slimier variant of some kind of lichen capable of simple
+      thought. It has a special taste for sweets and is probably the cause of many
+      kids disappearing in the forest, maybe attracted by the candy it drops or maybe
+      because it eats the candy trail some kids leave to know their way back.
+    sources:
+    - 5491d105769d7374b89617450a15e367:description
+  - table: Creatures
+    key: sweetmeat.note
+    id: 39895560194
+    text: "Note from Luc\xEDa: Its eyes are funny and it skips around the forest.
+      One time I tried to feed it some candy but it was so full it dropped another
+      one trying to eat the one I gave it."
+    sources:
+    - 5491d105769d7374b89617450a15e367:note
+  - table: Creatures
+    key: chasenut.name
+    id: 39895560195
+    text: Chasenut
+    sources:
+    - 1cc0d716790223f43b5c693be259bbd4:creatureName
+  - table: Creatures
+    key: chasenut.description
+    id: 39895560196
+    text: "A strange critter similar to a peanut with legs and two brains, each with
+      its own personality. The top half is very aggressive but the bottom half is
+      shy, so if you are directly looking at it, it won\u2019t move. Either way,
+      the most it can do is smash into your ankles and hit you with its small arms."
+    sources:
+    - 1cc0d716790223f43b5c693be259bbd4:description
+  - table: Creatures
+    key: chasenut.note
+    id: 39895560197
+    text: "One time I spent an entire expedition just running from one of these.
+      It didn\u2019t scare me too much, but my ankles were sore from it hitting me
+      non-stop."
+    sources:
+    - 1cc0d716790223f43b5c693be259bbd4:note
+  - table: Creatures
+    key: viperoo.name
+    id: 39895560198
+    text: Viperoo
+    sources:
+    - 440241bdeae38604a9daacf253e6e235:creatureName
+  - table: Creatures
+    key: viperoo.description
+    id: 39895560199
+    text: This is one of the few critters you can breed, you just need to be very
+      patient since any viper snake can become a Viperoo if it survives 100 years.
+      A Viperoo is a very venomous critter, but if you submerge one in warm water
+      or milk for a couple of minutes, the venom will become innocuous for over a
+      week.
+    sources:
+    - 440241bdeae38604a9daacf253e6e235:description
+  - table: Creatures
+    key: viperoo.note
+    id: 39895560200
+    text: "Note from Luc\xEDa: I don\u2019t like snakes AT ALL, but it\u2019s mostly
+      the \u201Cno legs\u201D part that freaks me out, so this one having two funny
+      little wings makes me like it a bit more."
+    sources:
+    - 440241bdeae38604a9daacf253e6e235:note
+  - table: Creatures
+    key: mermymph.name
+    id: 39895560201
+    text: Mermymph
+    sources:
+    - 0fc666e8433147a4e91a75fe6e9f3205:creatureName
+  - table: Creatures
+    key: mermymph.description
+    id: 39895560202
+    text: 'A species of social fish that lives in schools of around seven Mermyphs.
+      They hunt by stunning or attracting prey using various sounds: from whistles
+      to screams and songs that sound almost identical to human voices. Their vocal
+      range is dangerously wide and their screams can be very loud.'
+    sources:
+    - 0fc666e8433147a4e91a75fe6e9f3205:description
+  - table: Creatures
+    key: mermymph.note
+    id: 39895560203
+    text: "It almost looks like a kid, but one time I saw a deer drinking some water
+      next to a group of Mermyphs and\u2026 I don\u2019t really want to describe
+      what happened to the deer, but at least it was quick."
+    sources:
+    - 0fc666e8433147a4e91a75fe6e9f3205:note
+  - table: Creatures
+    key: mushtink.name
+    id: 39895560204
+    text: Mushtink
+    sources:
+    - 043c6ba6ae11d2e47b78203c725e4d36:creatureName
+  - table: Creatures
+    key: mushtink.description
+    id: 39895560205
+    text: "A colony of sentient fungi that buries itself into the soil and scares
+      passerbies by jumping out of the dirt. I still don\u2019t know if it does this
+      as a defense mechanism or because it finds it amusing, either way, this habit
+      makes its \u201Clegs\u201D very strong and with a pungent odor."
+    sources:
+    - 043c6ba6ae11d2e47b78203c725e4d36:description
+  - table: Creatures
+    key: mushtink.note
+    id: 39895560206
+    text: "Note from Luc\xEDa: I hate these guys. They\u2019re not dangerous or even
+      scary-looking, but they constantly jump-scare me while looking for other critters!"
+    sources:
+    - 043c6ba6ae11d2e47b78203c725e4d36:note
+  - table: Creatures
+    key: snipe.name
+    id: 39895560207
+    text: Snipe
+    sources:
+    - 59dbf38d880aa184a972547c662661d3:creatureName
+  - table: Creatures
+    key: snipe.description
+    id: 39895560208
+    text: "This is probably just a malformed chicken, but it has some unique characteristics
+      like a dense layer of fur underneath all the feathers or a pretty long tongue
+      it uses to catch small insects. Its eyesight isn\u2019t very good, so it leaves
+      marks on the forest trees from accidentally running into them."
+    sources:
+    - 59dbf38d880aa184a972547c662661d3:description
+  - table: Creatures
+    key: snipe.note
+    id: 39895560209
+    text: "Note from Luc\xEDa: This is the only critter I\u2019ve heard about before
+      coming to live with Auntie, but I always thought they weren\u2019t real. They
+      are very real and very funny when they run around smashing into everything."
+    sources:
+    - 59dbf38d880aa184a972547c662661d3:note
+  - table: Creatures
+    key: widemouth.name
+    id: 39895560210
+    text: Widemouth
+    sources:
+    - b9b0d5fdc16db0647992dcf173551668:creatureName
+  - table: Creatures
+    key: widemouth.description
+    id: 39895560211
+    text: "A forest predator that likes to climb, burrow or run chasing smaller prey.
+      It can\u2019t talk, but it has apparently learned a few words that it uses
+      to lure people into natural traps so it can feast on their corpses. The way
+      to differentiate it from someone in danger in the woods is the constant giggling
+      it makes."
+    sources:
+    - b9b0d5fdc16db0647992dcf173551668:description
+  - table: Creatures
+    key: widemouth.note
+    id: 39895560212
+    text: "The red eyes and yellow teeth are kinda scary, but the worst part is that
+      the Widemouth is so annoying! It\u2019s constantly trying to get me to hurt
+      myself by bringing me knives and opening windows, like it\u2019s telling me
+      to jump."
+    sources:
+    - b9b0d5fdc16db0647992dcf173551668:note
+  - table: Creatures
+    key: critter_frames.family_1
+    id: 39895560213
+    text: Bugs
+    sources:
+    - '7cca2b44be6520f4dbc27b11008ff961:familyDescriptions.Array.data[0]'
+  - table: Creatures
+    key: critter_frames.family_2
+    id: 39895560214
+    text: Plants
+    sources:
+    - '7cca2b44be6520f4dbc27b11008ff961:familyDescriptions.Array.data[1]'
+  - table: Creatures
+    key: critter_frames.family_3
+    id: 39895560215
+    text: Freakies
+    sources:
+    - '7cca2b44be6520f4dbc27b11008ff961:familyDescriptions.Array.data[2]'
+  - table: Creatures
+    key: critter_frames.family_4
+    id: 39895560216
+    text: Warm-blooded
+    sources:
+    - '7cca2b44be6520f4dbc27b11008ff961:familyDescriptions.Array.data[3]'
+  - table: Creatures
+    key: critter_frames.family_5
+    id: 39895560217
+    text: Cold-blooded
+    sources:
+    - '7cca2b44be6520f4dbc27b11008ff961:familyDescriptions.Array.data[4]'
+  - table: Items
+    key: rancid_cider.name
+    id: 39480324096
+    text: Rancid Cider
+    sources:
+    - 7c710158c463bd844abb7cb9b5d884a0:resourceName
+    - 205eb5021a098a54aa63aee99006761e:resourceName
+    - 6448b2f318436a94b99441607a92dcea:resourceName
+    - 0ef62cfdf6ad1704f9f6ef5e23d244bb:resourceName
+  - table: Items
+    key: rancid_cider.description
+    id: 39501295616
+    text: Cider freshly juiced out of an appy. A sophisticated smell of sweet and
+      putrid.
+    sources:
+    - 7c710158c463bd844abb7cb9b5d884a0:description
+    - 205eb5021a098a54aa63aee99006761e:description
+    - 6448b2f318436a94b99441607a92dcea:description
+    - 0ef62cfdf6ad1704f9f6ef5e23d244bb:description
+  - table: Items
+    key: honey_jelly.name
+    id: 39501295617
+    text: Honey Jelly
+    sources:
+    - 0a37dc621de1b9f41889839c0c6aa25b:resourceName
+    - c56250fc785cacd42b9cb420ec4e6379:resourceName
+    - b995be980fee35945874ce624108cbd0:resourceName
+    - c1a181e9851bbd94998c81f5039c965c:resourceName
+  - table: Items
+    key: honey_jelly.description
+    id: 39501295618
+    text: Sweet sweet jelly. Not sure where the jelly comes from...
+    sources:
+    - 0a37dc621de1b9f41889839c0c6aa25b:description
+    - c56250fc785cacd42b9cb420ec4e6379:description
+    - b995be980fee35945874ce624108cbd0:description
+    - c1a181e9851bbd94998c81f5039c965c:description
+  - table: Items
+    key: mind_jewel.name
+    id: 39501295619
+    text: Mind Jewel
+    sources:
+    - fe8f4c75c6dbe4a4493e674d944d433f:resourceName
+    - eceba646713e57646a4bfaacd50dbadf:resourceName
+    - c8d95a05d2ea3a240a54f5fd167a6d18:resourceName
+    - a400ebf2cedd51749a64152487b0e78e:resourceName
+  - table: Items
+    key: mind_jewel.description
+    id: 39501295620
+    text: The jewel seems to possess magical powers. And a metallic smell.
+    sources:
+    - fe8f4c75c6dbe4a4493e674d944d433f:description
+    - eceba646713e57646a4bfaacd50dbadf:description
+    - c8d95a05d2ea3a240a54f5fd167a6d18:description
+    - a400ebf2cedd51749a64152487b0e78e:description
+    - cba458c92e27a1a48a13dae58e01805c:description
+    - a82b856195ddbb44bacebe4ebdd8b035:description
+    - 2b1a9af0e6b20314b9a90def89eaefab:description
+    - 6f55e5c19fabf404885681eb69fe3cd1:description
+  - table: Items
+    key: sharp_spine.name
+    id: 39501295621
+    text: Sharp Spine
+    sources:
+    - cba458c92e27a1a48a13dae58e01805c:resourceName
+    - a82b856195ddbb44bacebe4ebdd8b035:resourceName
+    - 2b1a9af0e6b20314b9a90def89eaefab:resourceName
+    - 6f55e5c19fabf404885681eb69fe3cd1:resourceName
+  - table: Items
+    key: brain_nut.name
+    id: 39501295622
+    text: Brain Nut
+    sources:
+    - f1bfb99a16a4a394aa918b3995a6183b:resourceName
+    - a64daf901ff2cfb4788c5543826df35f:resourceName
+    - ed1df45b67efdeb4f959e16fd4576ca4:resourceName
+    - 1f285a1b51fe03b41ab176197ea62326:resourceName
+  - table: Items
+    key: brain_nut.description
+    id: 39501295623
+    text: These are great for your brains!
+    sources:
+    - f1bfb99a16a4a394aa918b3995a6183b:description
+    - a64daf901ff2cfb4788c5543826df35f:description
+    - ed1df45b67efdeb4f959e16fd4576ca4:description
+    - 1f285a1b51fe03b41ab176197ea62326:description
+  - table: Items
+    key: fibrous_mushrooms.name
+    id: 39501295624
+    text: Fibrous Mushrooms
+    sources:
+    - b68eb7d1fe1c34941b714abb4ca14f5f:resourceName
+    - 6a1f5710ddcb74d47b2db93a3a0b1856:resourceName
+    - bf4da25f880c70f44af9b55e0f71e54e:resourceName
+    - a4b64982aa357fc47a47aaaa9ca583da:resourceName
+  - table: Items
+    key: fibrous_mushrooms.description
+    id: 39501295625
+    text: These have a surprisingly fresh smell. Would be great to make a pizza with
+      these.
+    sources:
+    - b68eb7d1fe1c34941b714abb4ca14f5f:description
+    - 6a1f5710ddcb74d47b2db93a3a0b1856:description
+    - bf4da25f880c70f44af9b55e0f71e54e:description
+    - a4b64982aa357fc47a47aaaa9ca583da:description
+  - table: Items
+    key: strange_object.name
+    id: 39501295626
+    text: Strange Object
+    sources:
+    - 63b8b901f7adce5438a2cccb2bd6019c:resourceName
+    - 07bb944b9672c734d881e9f022d29d01:resourceName
+    - cf1a643d8bd268642abbfa7605054fa8:resourceName
+    - 609da5f8be259234e969e88a62bce3a5:resourceName
+  - table: Items
+    key: strange_object.description
+    id: 39501295627
+    text: It smells like it came from the depths of the ocean. Which is weird for
+      an alien. Looks even weirder.
+    sources:
+    - 63b8b901f7adce5438a2cccb2bd6019c:description
+    - 07bb944b9672c734d881e9f022d29d01:description
+    - cf1a643d8bd268642abbfa7605054fa8:description
+    - 609da5f8be259234e969e88a62bce3a5:description
+  - table: Items
+    key: slimy_candy.name
+    id: 39501295628
+    text: Slimy Candy
+    sources:
+    - 4f416ee301c1b894281689a49ecbc6cd:resourceName
+    - 1c2e7e69d2838844bb6814a1250fb5d2:resourceName
+    - f81b86e3bf498e7439ca1ceb5036b420:resourceName
+    - b2d1007717b852a4b8fce05151811368:resourceName
+  - table: Items
+    key: slimy_candy.description
+    id: 39501295629
+    text: Forbidden snack. Instant diabetes level sweet
+    sources:
+    - 4f416ee301c1b894281689a49ecbc6cd:description
+    - 1c2e7e69d2838844bb6814a1250fb5d2:description
+    - f81b86e3bf498e7439ca1ceb5036b420:description
+    - b2d1007717b852a4b8fce05151811368:description
+  - table: Items
+    key: snipe_leg.name
+    id: 39501295630
+    text: Snipe Leg
+    sources:
+    - f88a75e2ce4549a49bd0c714bc830618:resourceName
+    - b8c6d7f7c3bce8842b4331ddb59e2eff:resourceName
+    - a69d7c129791dba4bba68f01e1038d80:resourceName
+    - 136b0d3a665b96b44b83b18d40a1a596:resourceName
+  - table: Items
+    key: snipe_leg.description
+    id: 39501295631
+    text: Smells almost like chicken! If I were to open a restaurant I would call
+      it SFS. Swamp Fried Snipes.
+    sources:
+    - f88a75e2ce4549a49bd0c714bc830618:description
+    - b8c6d7f7c3bce8842b4331ddb59e2eff:description
+    - a69d7c129791dba4bba68f01e1038d80:description
+    - 136b0d3a665b96b44b83b18d40a1a596:description
+  - table: Items
+    key: foul_fang.name
+    id: 39501295632
+    text: Foul Fang
+    sources:
+    - f0ed829fb42bcef438e1939ffec16ef1:resourceName
+    - 1d45712d4b10acf4d8abf0927e87aae2:resourceName
+    - 0105ad4936132a242b846e54fbdfb572:resourceName
+    - e298cdb79a5137b4d869bbe031960551:resourceName
+  - table: Items
+    key: foul_fang.description
+    id: 39501295633
+    text: Teeth of a widemouth
+    sources:
+    - f0ed829fb42bcef438e1939ffec16ef1:description
+    - 1d45712d4b10acf4d8abf0927e87aae2:description
+    - 0105ad4936132a242b846e54fbdfb572:description
+    - e298cdb79a5137b4d869bbe031960551:description
+  - table: Items
+    key: bug_doll.name
+    id: 39501295634
+    text: Bug Doll
+    sources:
+    - 26672eb31c0ad564c8ab3d6a7f5545d3:toolName
+  - table: Items
+    key: bug_doll.description
+    id: 39501295635
+    text: A doll specialized in capturing bug critters. Max stack - 20. More difficult
+      to operate.
+    sources:
+    - 26672eb31c0ad564c8ab3d6a7f5545d3:description
+  - table: Items
+    key: voovoo_doll.name
+    id: 39501295636
+    text: Voovoo Doll
+    sources:
+    - 300653a05cf68d5419ad6c2eae65472d:toolName
+  - table: Items
+    key: voovoo_doll.description
+    id: 39501295637
+    text: Basic capture doll. Max stack - 50
+    sources:
+    - 300653a05cf68d5419ad6c2eae65472d:description
+  - table: Items
+    key: fat_doll.name
+    id: 39501295638
+    text: Fat Doll
+    sources:
+    - acddef91b17b60842808d27add67fc96:toolName
+  - table: Items
+    key: fat_doll.description
+    id: 39501295639
+    text: Has a chance of making critters yield more ingredients when butchered.
+      Max stack - 20. More difficult to operate.
+    sources:
+    - acddef91b17b60842808d27add67fc96:description
+  - table: Items
+    key: freaky_doll.name
+    id: 39501295640
+    text: Freaky Doll
+    sources:
+    - 40644907dfaad5c43bd5ff35714e17d9:toolName
+  - table: Items
+    key: freaky_doll.description
+    id: 39501295641
+    text: A doll specialized in capturing freaky critters. Max stack - 20. More difficult
+      to operate.
+    sources:
+    - 40644907dfaad5c43bd5ff35714e17d9:description
+  - table: Dialogue
+    key: auntie_data.speaker
+    id: 39048310784
+    text: Auntie
+    sources:
+    - 986a42e2e5c4327428b9a177c0694658:npcName
+    - f13c1c303fd04bd7bbc5be7c1b4c8f61:npcName
+  - table: Dialogue
+    key: auntie_catching.line_1
+    id: 39065088000
+    text: When you see a critter you want to catch you have to bash them on the head
+      first. Some critters might be tougher than others.
+    sources:
+    - '3becfdcc8a65ed145b0f536b176c4d8f:lines.Array.data[0]'
+  - table: Dialogue
+    key: auntie_catching.line_2
+    id: 39065088001
+    text: Once they're stunned use a capturing doll! You will need to do a small
+      ritual to get them. I'm sure you will get the hang of it quickly.
+    sources:
+    - '3becfdcc8a65ed145b0f536b176c4d8f:lines.Array.data[1]'
+  - table: Dialogue
+    key: auntie_dialogue.line_1
+    id: 39065088002
+    text: Morning, Lucia. You slept well?
+    sources:
+    - '0bd89e9e8bd66634e958f4ff03710b0c:lines.Array.data[0]'
+  - table: Dialogue
+    key: auntie_dialogue.line_2
+    id: 39065088003
+    text: I was thinking... I have this book lying around...
+    sources:
+    - '0bd89e9e8bd66634e958f4ff03710b0c:lines.Array.data[1]'
+  - table: Dialogue
+    key: auntie_dialogue.line_3
+    id: 39065088004
+    text: I want you to fill it in with information on critters roaming around these
+      lands.
+    sources:
+    - '0bd89e9e8bd66634e958f4ff03710b0c:lines.Array.data[2]'
+  - table: Dialogue
+    key: auntie_dialogue.line_4
+    id: 39065088005
+    text: You will have to catch them and all. Do not fret, I will teach you the
+      basics! And if you ever need help, just know I'm right here.
+    sources:
+    - '0bd89e9e8bd66634e958f4ff03710b0c:lines.Array.data[3]'
+  - table: Dialogue
+    key: auntie_dialogue.line_5
+    id: 39065088006
+    text: Do you need any help?
+    sources:
+    - '0bd89e9e8bd66634e958f4ff03710b0c:lines.Array.data[4]'
+    - 'd2ff601c1a5448fbb30ebc7fa551c5a6:lines.Array.data[0]'
+  - table: Dialogue
+    key: auntie_dialogue.choice_1
+    id: 39065088007
+    text: How do I start?
+    sources:
+    - 0bd89e9e8bd66634e958f4ff03710b0c:choices.Array.data[0].label
+    - d2ff601c1a5448fbb30ebc7fa551c5a6:choices.Array.data[0].label
+  - table: Dialogue
+    key: auntie_dialogue.choice_2
+    id: 39065088008
+    text: I don't have any tools!
+    sources:
+    - 0bd89e9e8bd66634e958f4ff03710b0c:choices.Array.data[1].label
+    - d2ff601c1a5448fbb30ebc7fa551c5a6:choices.Array.data[1].label
+  - table: Dialogue
+    key: auntie_dialogue.choice_3
+    id: 39065088009
+    text: Stews?
+    sources:
+    - 0bd89e9e8bd66634e958f4ff03710b0c:choices.Array.data[2].label
+    - d2ff601c1a5448fbb30ebc7fa551c5a6:choices.Array.data[2].label
+  - table: Dialogue
+    key: auntie_dialogue.choice_4
+    id: 39065088010
+    text: How do I catch critters?
+    sources:
+    - 0bd89e9e8bd66634e958f4ff03710b0c:choices.Array.data[3].label
+    - d2ff601c1a5448fbb30ebc7fa551c5a6:choices.Array.data[3].label
+  - table: Dialogue
+    key: auntie_dialogue.choice_5
+    id: 39065088011
+    text: How do I make money?
+    sources:
+    - 0bd89e9e8bd66634e958f4ff03710b0c:choices.Array.data[4].label
+    - d2ff601c1a5448fbb30ebc7fa551c5a6:choices.Array.data[4].label
+  - table: Dialogue
+    key: auntie_dialogue.choice_6
+    id: 39065088012
+    text: Thank you, see you soon!
+    sources:
+    - 0bd89e9e8bd66634e958f4ff03710b0c:choices.Array.data[5].label
+    - d2ff601c1a5448fbb30ebc7fa551c5a6:choices.Array.data[5].label
+  - table: Dialogue
+    key: auntie_end_dialogue.line_1
+    id: 39065088013
+    text: Don't come back empty-handed!
+    sources:
+    - 'd25aba5dbbe0eb141a6ff2fafde883e9:lines.Array.data[0]'
+  - table: Dialogue
+    key: auntie_money.line_1
+    id: 39065088014
+    text: That's the fun part. You don't.
+    sources:
+    - '4b2fb4eb229912a4b8e3aee8534e3d9a:lines.Array.data[0]'
+  - table: Dialogue
+    key: auntie_money.line_2
+    id: 39065088015
+    text: Joking of course. You'll get some coins for each critter you catch whenever
+      you come home. The more and rarer - the better.
+    sources:
+    - '4b2fb4eb229912a4b8e3aee8534e3d9a:lines.Array.data[1]'
+  - table: Dialogue
+    key: auntie_no_default_meal.line_1
+    id: 39065088016
+    text: My meal? With your pockets full of ingredients and criturs? Absolutely
+      not.
+    sources:
+    - 'e711b5ae59e8431287e658d26682b126:lines.Array.data[0]'
+  - table: Dialogue
+    key: auntie_no_default_meal.line_2
+    id: 39065088017
+    text: You have everything you need right there, Lucia. Go to the cauldron and
+      cook something yourself.
+    sources:
+    - 'e711b5ae59e8431287e658d26682b126:lines.Array.data[1]'
+  - table: Dialogue
+    key: auntie_start.line_1
+    id: 39065088018
+    text: You will need to get some capturing dolls and then go outside and catch
+      some little bastards!
+    sources:
+    - 'efee9185cef8bdd458e27aa6e09489a8:lines.Array.data[0]'
+  - table: Dialogue
+    key: auntie_start.line_2
+    id: 39065088019
+    text: Don't forget to have a stew on your way out. The air is toxic in this place.
+      The stews offer protection. For a time...
+    sources:
+    - 'efee9185cef8bdd458e27aa6e09489a8:lines.Array.data[1]'
+  - table: Dialogue
+    key: auntie_stews.line_1
+    id: 39065088020
+    text: Stews are important. Not only do they offer protection, they also give
+      off smells that can attract certain critters. Or scare them away...
+    sources:
+    - '45067fa25269bab4692e7a2a96caad2f:lines.Array.data[0]'
+  - table: Dialogue
+    key: auntie_stews.line_2
+    id: 39065088021
+    text: In order to make stews you will need to bring me some critters. Then I
+      can butcher them into ingredients at the table.
+    sources:
+    - '45067fa25269bab4692e7a2a96caad2f:lines.Array.data[1]'
+  - table: Dialogue
+    key: auntie_stews.line_3
+    id: 39065088022
+    text: With some ingredients you can cook at the cauldron. Each variation is unique.
+      You'll see when you experiment with it.
+    sources:
+    - '45067fa25269bab4692e7a2a96caad2f:lines.Array.data[2]'
+  - table: Dialogue
+    key: auntie_tools.line_1
+    id: 39065088023
+    text: Let's see... I have a few dolls lying around... They should be good enough
+      for you.
+    sources:
+    - '5e150a3d8477e8844ae8bc75d0f3b01a:lines.Array.data[0]'
+  - table: Dialogue
+    key: auntie_tools.line_2
+    id: 39065088024
+    text: If you really are empty - these are yours. But if you have any of your
+      own, I will not give them to you!
+    sources:
+    - '5e150a3d8477e8844ae8bc75d0f3b01a:lines.Array.data[1]'
+  - table: Dialogue
+    key: auntie_tools.line_3
+    id: 39065088025
+    text: Don't forget you can buy more from the shopkeeper.
+    sources:
+    - '5e150a3d8477e8844ae8bc75d0f3b01a:lines.Array.data[2]'
+  - table: Dialogue
+    key: auntie_tools.line_4
+    id: 39065088026
+    text: Yes, that caged thing is our shopkeeper.
+    sources:
+    - '5e150a3d8477e8844ae8bc75d0f3b01a:lines.Array.data[3]'
+  - table: Dialogue
+    key: auntie_tools.line_5
+    id: 39065088027
+    text: Also double check if you have any in your inventory! You might've forgotten
+      to equip them (Press I to open inventory)
+    sources:
+    - '5e150a3d8477e8844ae8bc75d0f3b01a:lines.Array.data[4]'

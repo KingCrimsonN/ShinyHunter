@@ -206,7 +206,7 @@ public class ExpeditionMealSelectionUI : MonoBehaviour
 
         if (details == null) return;
 
-        if (spawned.Count == 0) details.ShowEmpty("No meals available");
+        if (spawned.Count == 0) details.ShowEmpty(GameTexts.NoMeals);
         else details.Show(choices[selectedIndex]);
     }
 

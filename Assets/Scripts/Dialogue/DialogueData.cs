@@ -13,6 +13,9 @@ using UnityEngine;
 public class DialogueData : ScriptableObject
 {
     public string npcName;
+    [SerializeField, HideInInspector] private TextLinks textLinks = new TextLinks();
+    /// <summary>The speaker's name in the current language.</summary>
+    public string DisplayName => textLinks.Get(npcName);
     public Sprite npcIcon;
 
     [Tooltip("This speaker's typing sound and conversation-open sound. No blips = DialogueManager's Default Voice.")]

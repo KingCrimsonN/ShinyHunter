@@ -28,7 +28,7 @@ public class RunCreatureGridUI : MonoBehaviour
             int rarityCompare = b.Key.rarity.CompareTo(a.Key.rarity); // rarest first
             return rarityCompare != 0
                 ? rarityCompare
-                : string.Compare(a.Key.species.creatureName, b.Key.species.creatureName, StringComparison.OrdinalIgnoreCase);
+                : string.Compare(a.Key.species.DisplayName, b.Key.species.DisplayName, StringComparison.CurrentCultureIgnoreCase);
         });
 
         foreach (var kvp in entries)

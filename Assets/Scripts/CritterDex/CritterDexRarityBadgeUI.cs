@@ -33,7 +33,7 @@ public class CritterDexRarityBadgeUI : MonoBehaviour, IPointerClickHandler
 
         CritterDexIcons.Apply(icon, species, rarity, iconStyle);
 
-        if (label != null) label.text = rarity.ToString();
+        if (label != null) label.text = GameTexts.Rarity(rarity);
         if (selectedHighlight != null) selectedHighlight.SetActive(selected && clickable);
         if (newBadge != null)
             newBadge.SetActive(species != null && InventoryManager.Instance != null && InventoryManager.Instance.IsNewInDex(species, rarity));

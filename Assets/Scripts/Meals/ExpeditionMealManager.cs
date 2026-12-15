@@ -60,6 +60,7 @@ public class ExpeditionMealManager : MonoBehaviour
         var meal = new MealInstance
         {
             displayName = config != null ? config.defaultMealName : "Auntie's Meal",
+            nameLinks = config != null ? config.textLinks : null,
             isDefault = true,
             modifierType = MealModifierType.None,
             modifierPower = 0f,

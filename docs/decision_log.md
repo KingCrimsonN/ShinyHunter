@@ -1983,3 +1983,35 @@ All dex art/colors live on the `CritterFrames` asset; the sprites were assigned 
 - "Sparkling {0}" and "{0} {1}" (family + power) are formats, so a translation can change the order.
 - The collector switches off the editor's language preview first, or previewed Spanish would be collected as English.
 - Localization initializes synchronously, so labels don't show English on the first frame.
+
+## Swimmer; family dolls' activation
+
+- **Swimmer** (Mermaid): a `CreatureBehaviour`. "In water" = the NavMesh area under it is the area named `Water`, not a
+  trigger collider. Reasons: the water planes in the levels are flat non-convex MeshColliders (can't be triggers, and a
+  point can't be "inside" a plane), creatures have no Rigidbody (trigger events need one), and seeking water needs
+  reachable targets anyway - `NavMesh.SamplePosition` with the water mask gives exactly those. Setup per scene: a
+  NavMeshModifier (Override Area: Water) on the water meshes, or a NavMeshModifierVolume around a pond covering the bed
+  and the surface, then rebake. Land critters can later be kept out of water with their agent's Area Mask.
+- `NavMeshAgent.nextPosition` includes the Base Offset (tested: the Mermaid's pivot reads 3 above the mesh), so the
+  in-water check samples down that far. The water search reaches `verticalReach` (20) up/down: Level 5's water lies
+  ~15 below the spawners.
+- New hook `CreatureBehaviour.RemapAnimation`: CreatureAI plays every animation through `PlayAnim`, which asks the
+  behaviours for a swap (Swimmer: Swim for Move/Flee/Angry, SwimIdle for Idle) and falls back to the asked state when
+  the variant has no frames for the swap. `CreatureAI.RefreshAnimation` / `RefreshSpeed` apply a change mid-leg (the
+  wander speed was otherwise only set when a leg starts). `Swim`/`SwimIdle` appended at the end of `CreatureAnimState`.
+- **Family activation**: a doll with a family bonus used on that family activates after Capture Power's head-start
+  (same hold: vignette, nails hidden): it grows to `dollActivationScale` and settles while its particles play
+  (`ToolData.activationParticles`, else the wheel's default), and at the peak `sparklyBarrierCount` (default 1) random
+  whole barriers turn sparkly (pulse + optional `sparkleEffect` child). Breaking one scores `sparklyBarrierPoints`
+  (default 2): the chance is now points/barriers, while the wheel still ends when every barrier is broken. The flat
+  `bonusFamilyCaptureChance` is still added on top. "Family doll" = `bonusFamilyCaptureChance > 0`, so the five
+  family dolls work without asset edits and the Fat/Voovoo dolls (Bug family, chance 0) never activate.
+- Swimmer `playerDeadzone` (3): water whose way there passes within that distance of the player (along the NavMesh path
+  from `NavMesh.CalculatePath`, else the straight line; height ignored) is never picked - for wandering or fleeing. A
+  fleeing Mermaid then tries other water, or flees the ordinary way. Paths are only worked out for water points that
+  passed the cheap checks, nearest first, stopping at the first that passes.
+- Doll colour: `ToolData.activationColor` recolours the activation particles, the sparkly barrier's pulse and its
+  `sparkleEffect`, and the sparkly break particles (`EffectRecolor`). Recolour, not multiply: each colour keeps its
+  brightness/alpha and takes the doll's hue and saturation - multiplying the existing blue particles by a red doll would
+  give black. Colour over lifetime is turned grey (brightness only) so the colour isn't applied twice. The barrier's own
+  `sparklyColor` field is gone - the doll decides.

@@ -49,8 +49,22 @@ public class ToolData : ScriptableObject
     [Header("Capture Minigame - Extra Modifiers")]
     [Tooltip("Chance (0-1) a SUCCESSFUL capture with this tool is flagged double-yield (the same sparkle mechanic Ingredient Power uses - see InventoryManager.AddCreature's doubleYield parameter). Rolled independently of, and in addition to, any meal Ingredient Power roll - either succeeding is enough.")]
     [Range(0f, 1f)] public float extraIngredientChance = 0f;
-    [Tooltip("Which family this tool is specially good at capturing. Ignored (no effect) while bonusFamilyCaptureChance is 0.")]
+    [Tooltip("Which family this tool is specially good at capturing: it gets Bonus Family Capture Chance and the activation below. Ignored (no effect) while bonusFamilyCaptureChance is 0.")]
     public IngredientFamily bonusFamily = IngredientFamily.Bug;
     [Tooltip("Flat capture-chance bonus (0-1) added to the minigame's final ratio when the targeted creature's family matches bonusFamily. Stacks additively with any meal Capture Power bonus.")]
     [Range(0f, 1f)] public float bonusFamilyCaptureChance = 0f;
+
+    [Header("Capture Minigame - Family Activation")]
+    [Tooltip("Used on its Bonus Family, the doll activates once the wheel opens (after any Capture Power head-start): it grows, plays its particles, and this many barriers turn sparkly. Only for a doll with a family bonus (Bonus Family Capture Chance above 0). 0 = no activation.")]
+    [Min(0)] public int sparklyBarrierCount = 1;
+    [Tooltip("How many hits breaking a sparkly barrier counts as (the capture chance is hits / barriers). On top of the flat Bonus Family Capture Chance, not instead of it.")]
+    [Min(1)] public int sparklyBarrierPoints = 2;
+    [Tooltip("Optional: particles played on the doll when it activates (a UI particle prefab, like the wheel's break particles). Empty = the capture wheel's Default Activation Particles.")]
+    public GameObject activationParticles;
+    [Tooltip("The doll's colour: its activation particles and sparkly barriers take it (each keeps its own brightness), so the effect shows which family - or which kind of doll - it is.")]
+    public Color activationColor = new Color(1f, 0.85f, 0.3f, 1f);
+
+    /// <summary>Sparkly barriers this tool gives against a creature of this family - 0 if it has no family activation or the family doesn't match.</summary>
+    public int SparklyBarriersFor(IngredientFamily family) =>
+        bonusFamilyCaptureChance > 0f && family == bonusFamily ? sparklyBarrierCount : 0;
 }

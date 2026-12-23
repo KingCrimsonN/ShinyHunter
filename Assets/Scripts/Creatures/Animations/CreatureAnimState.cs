@@ -19,5 +19,9 @@ public enum CreatureAnimState
     /// <summary>While aggressive (chasing / waiting to strike), e.g. the Bee's angry flight. Falls back to Move if not authored.</summary>
     Angry,
     /// <summary>Climber: resting up a tree. Falls back to Idle if not authored (Idle is then the GROUND idle).</summary>
-    Perch
+    Perch,
+    /// <summary>Swimmer: moving in water (replaces Move, Flee and Angry there). Falls back to them if not authored.</summary>
+    Swim,
+    /// <summary>Swimmer: still in water (replaces Idle there). Falls back to Idle if not authored.</summary>
+    SwimIdle
 }

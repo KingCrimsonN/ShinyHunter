@@ -9,9 +9,14 @@ using DG.Tweening;
 /// <summary>
 /// Drives the capture minigame: spins a needle around a wheel with randomly
 /// placed hit arcs ("barriers"). Player gets a number of attempts and a time
-/// limit to hit as many as possible; final capture chance = hits/total
-/// (plus Capture Power's meal bonus and the tool's own family bonus, if
-/// either applies - see EndMinigame).
+/// limit to hit as many as possible; final capture chance = points/barriers
+/// (a barrier is worth 1 point, a sparkly one ToolData.sparklyBarrierPoints),
+/// plus Capture Power's meal bonus and the tool's own family bonus, if
+/// either applies - see RollResult.
+///
+/// Before play starts, a head-start may run (HeadStartRoutine): first Capture
+/// Power breaks barriers, then a family doll used on its family activates and
+/// turns barriers sparkly.
 ///
 /// Every run is configured from three independent sources (see BeginCapture
 /// and decision log):
@@ -84,8 +89,8 @@ public class CaptureMinigameController : MonoBehaviour
     [SerializeField] private float minGapBetweenAreasDegrees = 10f;
     [SerializeField] private KeyCode hitKey = KeyCode.Mouse0;
 
-    [Header("Capture Power head-start")]
-    [Tooltip("Seconds the wheel sits still after opening before Capture Power breaks its first barrier - so you see it happen. The needle, timer and input wait for the head-start to finish.")]
+    [Header("Head-start (Capture Power, then the doll activation)")]
+    [Tooltip("Seconds the wheel sits still after opening before the head-start does anything (Capture Power breaks its first barrier, or the doll activates) - so you see it happen. The needle, timer and input wait for the head-start to finish.")]
     [SerializeField, Min(0f)] private float autoBreakDelay = 0.6f;
     [Tooltip("Seconds between barriers when it breaks more than one, and after the last before play starts.")]
     [SerializeField, Min(0f)] private float autoBreakInterval = 0.4f;
@@ -98,6 +103,19 @@ public class CaptureMinigameController : MonoBehaviour
     [Tooltip("Seconds the nails (attempt icons) take to pop in once the head-start is over.")]
     [SerializeField, Min(0f)] private float nailsAppearDuration = 0.2f;
     [SerializeField] private float defaultCooldown = 0.3f;
+
+    [Header("Doll activation (a family doll used on its family)")]
+    [Tooltip("Played on the doll when it activates, unless the doll's ToolData has its own Activation Particles. Recoloured to the doll's Activation Color.")]
+    [SerializeField] private GameObject defaultActivationParticles;
+    [Tooltip("The doll grows to this scale and settles back.")]
+    [SerializeField, Min(0f)] private float dollActivationScale = 1.25f;
+    [Tooltip("Seconds for the whole grow-and-settle. The barriers turn sparkly at its peak.")]
+    [SerializeField, Min(0f)] private float dollActivationDuration = 0.5f;
+    [Tooltip("Seconds between sparkly barriers when there is more than one, and after the last before play starts.")]
+    [SerializeField, Min(0f)] private float sparkleInterval = 0.4f;
+    [SerializeField] private AudioClip activationSound;
+    [Tooltip("Optional: spawned (like the break particles) when a SPARKLY barrier breaks - on top of the normal break particles. Recoloured to the doll's Activation Color.")]
+    [SerializeField] private GameObject sparklyBreakParticlesPrefab;
 
     [Header("Break particles")]
     [Tooltip("Spawned at a barrier's middle each time one breaks (player hit or Capture Power), under Hit Area Parent. Every ParticleSystem in it is played; the instance is removed after FX Lifetime or when the wheel closes.")]
@@ -154,12 +172,15 @@ public class CaptureMinigameController : MonoBehaviour
     private float needleSpeed;
     private float timeRemaining;
     private int attemptsRemaining;
+    /// <summary>Barriers broken - the wheel ends when every one is.</summary>
     private int hitsScored;
+    /// <summary>What the capture chance is worked out from: 1 per barrier broken, more for a sparkly one.</summary>
+    private int pointsScored;
     private float needleAngle;
 
     private bool ending;
     private bool cooldown;
-    /// <summary>Capture Power is breaking barriers (AutoBreakRoutine) - the wheel is on hold.</summary>
+    /// <summary>The head-start (Capture Power breaking barriers, the doll activating) is playing - the wheel is on hold.</summary>
     private bool autoBreaking;
     /// <summary>The result reveal is playing (ResultRoutine) - no input, the wheel is frozen.</summary>
     private bool revealing;
@@ -317,6 +338,7 @@ public class CaptureMinigameController : MonoBehaviour
         attemptsAtStart = equippedToolForThisRun != null ? equippedToolForThisRun.minigameAttemptCount : hitAreaCount;
         attemptsRemaining = attemptsAtStart;
         hitsScored = 0;
+        pointsScored = 0;
         needleAngle = 0f;
         IsRunning = true;
 
@@ -325,7 +347,7 @@ public class CaptureMinigameController : MonoBehaviour
         SetupAttemptsUI();
         SetupCenterIcon();
         SpawnHitAreas();
-        ApplyCapturePowerAutoBreak();
+        StartHeadStart();
         ClearNeedleMarks(); // defensive - a previous session should have already cleared these in EndMinigame
         UpdateTimerUI();
         UpdateAttemptsUI();
@@ -333,20 +355,27 @@ public class CaptureMinigameController : MonoBehaviour
     }
 
     /// <summary>
-    /// Capture Power head-start: breaks some barriers without spending attempts.
-    /// Only if this creature's family matches the meal's affected family. Staged
-    /// (AutoBreakRoutine) rather than instant, so the player sees it happen.
+    /// The head-start, if anything earns one: Capture Power breaks some barriers without spending attempts (only for
+    /// the meal's family), then a family doll used on its own family activates and turns barriers sparkly. Staged
+    /// (HeadStartRoutine) rather than instant, so the player sees it happen.
     /// </summary>
-    private void ApplyCapturePowerAutoBreak()
+    private void StartHeadStart()
     {
-        if (ExpeditionMealManager.Instance == null || creatureData == null) return;
+        int autoBreakCount = ExpeditionMealManager.Instance != null && creatureData != null
+            ? Mathf.Min(ExpeditionMealManager.Instance.GetCaptureAutoBreakCount(creatureData.family), activeHitAreas.Count)
+            : 0;
+        int sparklyCount = equippedToolForThisRun != null && creatureData != null
+            ? equippedToolForThisRun.SparklyBarriersFor(creatureData.family)
+            : 0;
 
-        int autoBreakCount = Mathf.Min(ExpeditionMealManager.Instance.GetCaptureAutoBreakCount(creatureData.family), activeHitAreas.Count);
-        if (autoBreakCount > 0) StartCoroutine(AutoBreakRoutine(autoBreakCount));
+        // Every barrier already broken by Capture Power leaves nothing to make sparkly (and the wheel ends at once).
+        if (autoBreakCount >= activeHitAreas.Count) sparklyCount = 0;
+
+        if (autoBreakCount > 0 || sparklyCount > 0) StartCoroutine(HeadStartRoutine(autoBreakCount, sparklyCount));
     }
 
-    /// <summary>Wheel on hold: a beat, then each barrier breaks with its focus effect, one by one, then play starts.</summary>
-    private IEnumerator AutoBreakRoutine(int count)
+    /// <summary>Wheel on hold: a beat, then Capture Power's barriers break one by one, then the doll activates, then play starts.</summary>
+    private IEnumerator HeadStartRoutine(int count, int sparklyCount)
     {
         autoBreaking = true;
 
@@ -368,9 +397,12 @@ public class CaptureMinigameController : MonoBehaviour
             activeHitAreas[i].PlayBreakFocus();
             SpawnBreakParticles(activeHitAreas[i]);
             hitsScored++;
+            pointsScored++;
             if (hitSound != null) SoundFXManager.instance.PlaySoundFX(hitSound, transform, 0.5f);
             yield return new WaitForSeconds(autoBreakInterval);
         }
+
+        if (sparklyCount > 0) yield return DollActivationRoutine(sparklyCount);
 
         if (breakVignette != null)
             breakVignette.DOFade(0f, vignetteFade).SetLink(breakVignette.gameObject)
@@ -379,6 +411,47 @@ public class CaptureMinigameController : MonoBehaviour
 
         autoBreaking = false;
     }
+
+    /// <summary>
+    /// The family doll activates: it grows and settles back while its particles play, and at the peak barriers that
+    /// are still whole turn sparkly (random ones), one by one.
+    /// </summary>
+    private IEnumerator DollActivationRoutine(int sparklyCount)
+    {
+        RectTransform doll = centerIcon != null && centerIcon.enabled ? centerIcon.rectTransform : null;
+        float half = dollActivationDuration * 0.5f;
+
+        if (doll != null)
+        {
+            doll.DOKill();
+            DOTween.Sequence()
+                .Append(doll.DOScale(dollBaseScale * dollActivationScale, half).SetEase(Ease.OutBack))
+                .Append(doll.DOScale(dollBaseScale, half).SetEase(Ease.InOutQuad))
+                .SetLink(doll.gameObject);
+        }
+
+        var particles = equippedToolForThisRun != null && equippedToolForThisRun.activationParticles != null
+            ? equippedToolForThisRun.activationParticles
+            : defaultActivationParticles;
+        Color color = ActivationColor;
+        if (doll != null) SpawnFx(particles, doll.parent, doll.localPosition, Quaternion.identity, color);
+        else SpawnFx(particles, hitAreaParent, Vector3.zero, Quaternion.identity, color);
+        if (activationSound != null && SoundFXManager.instance != null) SoundFXManager.instance.PlaySoundFX(activationSound, transform, 0.5f);
+
+        if (half > 0f) yield return new WaitForSeconds(half);
+
+        var whole = activeHitAreas.FindAll(a => a != null && !a.IsHit && !a.IsSparkly);
+        for (int i = 0; i < sparklyCount && whole.Count > 0; i++)
+        {
+            int pick = UnityEngine.Random.Range(0, whole.Count);
+            whole[pick].MakeSparkly(color);
+            whole.RemoveAt(pick);
+            yield return new WaitForSeconds(sparkleInterval);
+        }
+    }
+
+    /// <summary>The doll's colour (ToolData.activationColor): its activation particles and sparkly barriers take it.</summary>
+    private Color ActivationColor => equippedToolForThisRun != null ? equippedToolForThisRun.activationColor : new Color(1f, 0.85f, 0.3f, 1f);
 
     /// <summary>The attempt nails come back (popping in) once the head-start is done.</summary>
     private void ShowNails()
@@ -471,9 +544,16 @@ public class CaptureMinigameController : MonoBehaviour
         {
             if (!area.IsHit && area.ContainsAngle(needleAngle))
             {
+                bool sparkly = area.IsSparkly;
                 area.MarkHit();
                 SpawnBreakParticles(area);
                 hitsScored++;
+                pointsScored += sparkly && equippedToolForThisRun != null ? equippedToolForThisRun.sparklyBarrierPoints : 1;
+                if (sparkly)
+                {
+                    area.PlayBreakFocus(); // the extra pop says "this one counted double"
+                    SpawnBreakParticles(area, sparklyBreakParticlesPrefab, ActivationColor);
+                }
                 hitSomething = true;
                 break;
             }
@@ -508,7 +588,8 @@ public class CaptureMinigameController : MonoBehaviour
         if (resultRolled) return rolledSuccess;
         resultRolled = true;
 
-        float ratio = hitAreaCount > 0 ? (float)hitsScored / hitAreaCount : 0f;
+        // A sparkly barrier counts as more than one, so this can pass 1 before the bonuses (clamped below).
+        float ratio = hitAreaCount > 0 ? (float)pointsScored / hitAreaCount : 0f;
 
         float mealBonus = ExpeditionMealManager.Instance != null && creatureData != null
             ? ExpeditionMealManager.Instance.GetCaptureChanceBonus(creatureData.family)
@@ -682,16 +763,18 @@ public class CaptureMinigameController : MonoBehaviour
     }
 
     /// <summary>Break particles at the barrier's middle, on the barrier ring.</summary>
-    private void SpawnBreakParticles(CaptureHitAreaUI area)
+    private void SpawnBreakParticles(CaptureHitAreaUI area, GameObject prefab = null, Color? recolor = null)
     {
-        if (breakParticlesPrefab == null || area == null || hitAreaParent == null) return;
+        if (prefab == null) prefab = breakParticlesPrefab;
+        if (prefab == null || area == null || hitAreaParent == null) return;
 
         Quaternion rotation = Quaternion.Euler(0f, 0f, -area.MidAngle); // clockwise-from-top -> Unity Z
         Vector3 position = rotation * Vector3.up * breakParticlesRadius;
-        SpawnFx(breakParticlesPrefab, hitAreaParent, position, alignBreakParticles ? rotation : Quaternion.identity);
+        SpawnFx(prefab, hitAreaParent, position, alignBreakParticles ? rotation : Quaternion.identity, recolor);
     }
 
-    private void SpawnFx(GameObject prefab, Transform parent, Vector3 localPosition, Quaternion localRotation)
+    /// <param name="recolor">Give the effect this colour (EffectRecolor) before it plays. Null = its own colours.</param>
+    private void SpawnFx(GameObject prefab, Transform parent, Vector3 localPosition, Quaternion localRotation, Color? recolor = null)
     {
         if (prefab == null || parent == null) return;
 
@@ -700,6 +783,7 @@ public class CaptureMinigameController : MonoBehaviour
         t.localPosition = new Vector3(localPosition.x, localPosition.y, prefab.transform.localPosition.z);
         t.localRotation = localRotation * prefab.transform.localRotation;
         t.SetAsLastSibling(); // draws over the wheel (UI particle renderers sort by sibling order)
+        if (recolor.HasValue) EffectRecolor.Apply(fx, recolor.Value);
 
         foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true))
         {

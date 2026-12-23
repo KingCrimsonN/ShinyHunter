@@ -38,6 +38,13 @@ public class CreatureSpriteAnimator : MonoBehaviour
     /// onComplete fires once, only for non-looping clips, when they finish.
     /// Returns false (and does nothing) if this variant has no clip for that state yet.
     /// </summary>
+    /// <summary>This variant has frames for the state.</summary>
+    public bool HasClip(CreatureAnimState state)
+    {
+        var clip = variantVisuals != null ? variantVisuals.GetClip(state) : null;
+        return clip != null && clip.frames != null && clip.frames.Length > 0;
+    }
+
     public bool Play(CreatureAnimState state, System.Action onComplete = null)
     {
         if (variantVisuals == null) return false;

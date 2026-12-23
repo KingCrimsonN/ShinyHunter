@@ -16,7 +16,7 @@ using UnityEngine.AI;
 ///
 /// Species-specific behaviour is NOT subclassed in: it comes from
 /// CreatureBehaviour components on the same prefab (RecklessRunner,
-/// PrefersHeights, BurrowedStart, Climber, CreatureAudio...), which this class
+/// PrefersHeights, BurrowedStart, Climber, Swimmer, CreatureAudio...), which this class
 /// collects in Awake and consults at a handful of hook points - see
 /// CreatureBehaviour for the list. Mix and match them per prefab.
 ///
@@ -117,6 +117,9 @@ public class CreatureAI : MonoBehaviour, ICapturable
     private static bool PlayerInCaptureMinigame => CaptureMinigameController.Instance != null && CaptureMinigameController.Instance.IsRunning;
 
     private CreatureSpriteAnimator animator;
+    /// <summary>The animation last asked for, before any behaviour remapped it - see PlayAnim / RefreshAnimation.</summary>
+    private CreatureAnimState requestedAnimation;
+    private bool hasRequestedAnimation;
 
     public bool IsStunned => currentState == State.Stunned;
 
@@ -176,7 +179,50 @@ public class CreatureAI : MonoBehaviour, ICapturable
         player != null && (player.position - transform.position).sqrMagnitude <= distance * distance;
 
     /// <summary>Plays an animation state; returns false if this variant has no clip for it (so the caller can fall back to another).</summary>
-    public bool PlayAnimation(CreatureAnimState state) => animator != null && animator.Play(state);
+    public bool PlayAnimation(CreatureAnimState state) => PlayAnim(state);
+
+    /// <summary>
+    /// Every animation goes through here: a behaviour may swap it (CreatureBehaviour.RemapAnimation - Swim instead
+    /// of Move in water). The swap plays only if this variant has frames for it, otherwise the requested state does.
+    /// </summary>
+    private bool PlayAnim(CreatureAnimState state, System.Action onComplete = null)
+    {
+        requestedAnimation = state;
+        hasRequestedAnimation = true;
+        if (animator == null) return false;
+
+        var shown = RemappedAnimation(state);
+        return (shown != state && animator.Play(shown, onComplete)) || animator.Play(state, onComplete);
+    }
+
+    private CreatureAnimState RemappedAnimation(CreatureAnimState state)
+    {
+        foreach (var b in behaviours)
+            if (b != null && b.isActiveAndEnabled) state = b.RemapAnimation(state);
+        return state;
+    }
+
+    /// <summary>A behaviour's RemapAnimation answer changed: switches to what should show now (e.g. Move to Swim on entering water). Does nothing if that is already playing.</summary>
+    public void RefreshAnimation()
+    {
+        if (animator == null || !hasRequestedAnimation) return;
+
+        var shown = RemappedAnimation(requestedAnimation);
+        if (shown == requestedAnimation || !animator.HasClip(shown)) shown = requestedAnimation;
+        if (animator.CurrentState != shown) PlayAnim(requestedAnimation);
+    }
+
+    /// <summary>A behaviour's GetSpeedMultiplier answer changed: the current wander leg, flee or chase takes the new speed now, not at its next leg.</summary>
+    public void RefreshSpeed()
+    {
+        if (!hasGroundTarget) return;
+
+        if (currentState == State.Wander) groundSpeed = EffectiveWanderSpeed;
+        else if (currentState == State.Flee || currentState == State.Aggressive) groundSpeed = EffectiveFleeSpeed;
+        else return;
+
+        if (AgentReady) agent.speed = groundSpeed;
+    }
 
     private void OnEnable()
     {
@@ -439,7 +485,7 @@ public class CreatureAI : MonoBehaviour, ICapturable
             case State.Idle:
                 stateTimer = Random.Range(data.idleTimeRange.x, data.idleTimeRange.y);
                 StopGround();
-                animator?.Play(CreatureAnimState.Idle);
+                PlayAnim(CreatureAnimState.Idle);
                 break;
 
             case State.Wander:
@@ -448,17 +494,17 @@ public class CreatureAI : MonoBehaviour, ICapturable
                 // e.g. RecklessRunner's sprint roll already applies to this leg's speed.
                 NotifyStateEntered(newState);
                 PickNewWanderTarget();
-                animator?.Play(CreatureAnimState.Move);
+                PlayAnim(CreatureAnimState.Move);
                 return;
 
             case State.Flee:
-                animator?.Play(CreatureAnimState.Flee);
+                PlayAnim(CreatureAnimState.Flee);
                 break;
 
             case State.Stunned:
                 stunTimer = data.stunDuration;
                 StopGround();
-                animator?.Play(CreatureAnimState.Hit);
+                PlayAnim(CreatureAnimState.Hit);
                 StartCoroutine(WaitAnChangeAnimation(State.Captured, 0.5f));
                 break;
 
@@ -476,7 +522,7 @@ public class CreatureAI : MonoBehaviour, ICapturable
                 attackCooldownTimer = data.attackCooldown;
                 attackDamageTimer = Mathf.Max(0f, data.attackDamageDelay);
                 StopGround();
-                animator?.Play(CreatureAnimState.Attack);
+                PlayAnim(CreatureAnimState.Attack);
                 if (attackDamageTimer <= 0f) LandAttack();
                 break;
         }
@@ -493,8 +539,8 @@ public class CreatureAI : MonoBehaviour, ICapturable
     /// <summary>The chase: the species' Angry animation if it has one (e.g. the Bee), otherwise its normal Move.</summary>
     private void PlayChaseAnimation()
     {
-        if (animator != null && !animator.Play(CreatureAnimState.Angry))
-            animator.Play(CreatureAnimState.Move);
+        if (!PlayAnim(CreatureAnimState.Angry))
+            PlayAnim(CreatureAnimState.Move);
     }
 
     private IEnumerator WaitAnChangeAnimation(State newState, float delay)
@@ -502,7 +548,7 @@ public class CreatureAI : MonoBehaviour, ICapturable
         if (newState == State.Captured)
         {
             yield return new WaitForSeconds(delay);
-            animator?.Play(CreatureAnimState.Captured);
+            PlayAnim(CreatureAnimState.Captured);
         }
         else
             yield return null;
@@ -631,7 +677,7 @@ public class CreatureAI : MonoBehaviour, ICapturable
             if (!staggered)
             {
                 staggered = true;
-                animator?.Play(CreatureAnimState.Hit);
+                PlayAnim(CreatureAnimState.Hit);
             }
             StopGround(); // flying creatures hold by simply not moving below
 

@@ -15,6 +15,7 @@ using UnityEngine;
 ///   TryPickWanderTarget         - choose where the next wander leg goes
 ///   TryGetFleeTarget            - choose where to run while fleeing (e.g. a tree)
 ///   GetSpeedMultiplier          - scale the creature's speed in a given state
+///   RemapAnimation              - play another animation instead (Swimmer: Swim for Move)
 ///   OnStateEntered / OnHit      - react to the state machine and to hits
 ///
 /// Traits that are pure DATA (temperament, sounds) live on CreatureData instead.
@@ -62,6 +63,13 @@ public abstract class CreatureBehaviour : MonoBehaviour
     }
 
     public virtual float GetSpeedMultiplier(CreatureAI.State state) => 1f;
+
+    /// <summary>
+    /// Which animation to play when CreatureAI (or a behaviour) asks for state. Played only if this variant has
+    /// frames for it - otherwise the requested one plays. When the answer changes (left the water...), call
+    /// AI.RefreshAnimation so the creature switches straight away.
+    /// </summary>
+    public virtual CreatureAnimState RemapAnimation(CreatureAnimState state) => state;
 
     public virtual void OnStateEntered(CreatureAI.State state) { }
 

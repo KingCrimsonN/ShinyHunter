@@ -34,6 +34,12 @@ public class CaptureHitAreaUI : MonoBehaviour
     [Tooltip("It flashes this color, then settles on Hit Color.")]
     [SerializeField] private Color focusFlashColor = Color.white;
 
+    [Header("Sparkly (a family doll's activation)")]
+    [Tooltip("Seconds for one pulse (there and back is twice this).")]
+    [SerializeField, Min(0.05f)] private float sparklePulseDuration = 0.4f;
+    [Tooltip("Optional child shown while the barrier is sparkly (e.g. looping UI particles or a glint), recoloured to the doll's colour. Set it up like the edge caps: pivot at the wheel centre, visuals straight up at the ring radius - it is turned to the arc's middle.")]
+    [SerializeField] private RectTransform sparkleEffect;
+
     private Image startEdgeImage;
     private Image endEdgeImage;
 
@@ -45,6 +51,8 @@ public class CaptureHitAreaUI : MonoBehaviour
     public float BaseStartAngle { get; private set; }
     public float WidthDegrees { get; private set; }
     public bool IsHit { get; private set; }
+    /// <summary>Turned sparkly by a family doll's activation: breaking it is worth more (ToolData.sparklyBarrierPoints).</summary>
+    public bool IsSparkly { get; private set; }
     /// <summary>The arc's centre angle (same clockwise-from-top convention) - where break particles spawn.</summary>
     public float MidAngle => StartAngle + WidthDegrees * 0.5f;
 
@@ -60,6 +68,7 @@ public class CaptureHitAreaUI : MonoBehaviour
 
         if (startEdge != null) startEdgeImage = startEdge.GetComponent<Image>();
         if (endEdge != null) endEdgeImage = endEdge.GetComponent<Image>();
+        if (sparkleEffect != null) sparkleEffect.gameObject.SetActive(false);
     }
 
     /// <summary>Places and sizes this arc on the wheel. Resets hit state.</summary>
@@ -69,6 +78,8 @@ public class CaptureHitAreaUI : MonoBehaviour
         BaseStartAngle = startAngle;
         WidthDegrees = widthDegrees;
         IsHit = false;
+        StopSparkle();
+        IsSparkly = false;
 
         // Negated because Unity's positive Z rotation is counter-clockwise,
         // while our angle convention is clockwise-from-top. Flip both signs
@@ -131,9 +142,54 @@ public class CaptureHitAreaUI : MonoBehaviour
         image.DOColor(hitColor, focusDuration).SetLink(gameObject);
     }
 
+    /// <summary>
+    /// A family doll's activation picked this barrier: it pops, then pulses toward the doll's colour
+    /// (ToolData.activationColor), with Sparkle Effect on in that colour, until it is broken.
+    /// </summary>
+    public void MakeSparkly(Color sparklyColor)
+    {
+        if (IsHit || IsSparkly) return;
+        IsSparkly = true;
+
+        rect.DOKill(true);
+        rect.localScale = Vector3.one;
+        rect.DOPunchScale(Vector3.one * focusPunch, focusDuration, 6, 0.6f).SetLink(gameObject);
+
+        foreach (var part in new[] { image, startEdgeImage, endEdgeImage })
+        {
+            if (part == null) continue;
+            part.DOKill();
+            part.color = focusFlashColor;
+            part.DOColor(sparklyColor, focusDuration).SetLink(gameObject)
+                .OnComplete(() => part.DOColor(unhitColor, sparklePulseDuration).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(gameObject));
+        }
+
+        if (sparkleEffect != null)
+        {
+            sparkleEffect.localRotation = Quaternion.Euler(0f, 0f, -WidthDegrees * 0.5f); // the arc's middle - it turns with the arc
+            EffectRecolor.Apply(sparkleEffect.gameObject, sparklyColor); // once: each barrier is a fresh instance
+            sparkleEffect.gameObject.SetActive(true);
+            foreach (var ps in sparkleEffect.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                ps.Clear(false);
+                ps.Play(false);
+            }
+        }
+    }
+
+    private void StopSparkle()
+    {
+        if (!IsSparkly) return;
+        image.DOKill();
+        startEdgeImage?.DOKill();
+        endEdgeImage?.DOKill();
+        if (sparkleEffect != null) sparkleEffect.gameObject.SetActive(false);
+    }
+
     public void MarkHit()
     {
         IsHit = true;
+        StopSparkle(); // its pulse would paint over the hit colour
         image.color = hitColor;
 
         if (startEdgeImage != null) startEdgeImage.GetComponent<Image>().sprite = brokenEdgeSprite;

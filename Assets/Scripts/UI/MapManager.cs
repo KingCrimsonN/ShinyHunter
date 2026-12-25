@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class MapManager : MonoBehaviour
 {
@@ -9,7 +10,7 @@ public class MapManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void OnEnable()
     {
-        sceneIndex = UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene().buildIndex - 1;
+        sceneIndex = SceneManager.GetActiveScene().buildIndex - 1;
         for (int i = 0; i < mapPoints.Length; i++)
         {
             if (i == sceneIndex)

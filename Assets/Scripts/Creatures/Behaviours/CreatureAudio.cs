@@ -63,7 +63,7 @@ public class CreatureAudio : CreatureBehaviour
         ambientTimer = Random.Range(firstTime ? 0f : range.x, range.y);
     }
 
-    private void PlayRandom(AudioClip[] clips)
+    public void PlayRandom(AudioClip[] clips)
     {
         if (source == null || clips == null || clips.Length == 0) return;
 

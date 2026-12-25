@@ -130,6 +130,9 @@ public class CreatureData : ScriptableObject
     public Vector2 ambientSoundInterval = new Vector2(6f, 15f);
     [Tooltip("Played when it is hit - also when a reckless critter runs into something.")]
     public AudioClip[] hitSounds;
+    [Tooltip("Played when it attacks")]
+    public AudioClip[] attackSounds;
+
     [Tooltip("Played when it is stunned.")]
     public AudioClip[] stunSounds;
     [Range(0f, 1f)] public float soundVolume = 1f;

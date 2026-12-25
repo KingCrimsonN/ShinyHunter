@@ -737,6 +737,8 @@ public class CreatureAI : MonoBehaviour, ICapturable
         attackDamageTimer = -1f;
         if (PlayerHealth.Instance != null) PlayerHealth.Instance.TakeDamage(data.attackDamage);
         if (UIManager.Instance != null) UIManager.Instance.ShowHurtScreen();
+        if (data.attackSounds != null && data.attackSounds.Length > 0)
+            GetComponent<CreatureAudio>()?.PlayRandom(data.attackSounds);
         KnockBackPlayer();
     }
 

@@ -278,6 +278,7 @@ public class CritterDexDetailUI : MonoBehaviour
         if (nameText != null) nameText.text = "???";
         if (descriptionText != null) descriptionText.text = "???";
         ResetScents("???");
+        if (noteText != null) noteText.text = "";
 
         if (resourceIcon != null) resourceIcon.enabled = false;
         if (resourceNameText != null) resourceNameText.text = "???";

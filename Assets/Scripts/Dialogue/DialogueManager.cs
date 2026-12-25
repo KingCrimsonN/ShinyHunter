@@ -315,6 +315,8 @@ public class DialogueManager : MonoBehaviour, ISaveable
 
         foreach (var choice in choices)
         {
+            if (!CheckCondition(choice)) continue;
+
             var button = Instantiate(choiceButtonPrefab, choiceButtonParent);
 
             var label = button.GetComponentInChildren<TMP_Text>();
@@ -323,6 +325,22 @@ public class DialogueManager : MonoBehaviour, ISaveable
             button.onClick.AddListener(() => SelectChoice(choice));
             spawnedChoiceButtons.Add(button.gameObject);
         }
+    }
+
+    private bool CheckCondition(DialogueChoice choice)
+    {
+        // if (string.IsNullOrEmpty(choice.conditionId)) return true;
+        switch (choice.conditionId)
+        {
+            case "NoTools":
+                if (ToolInventoryManager.Instance.HasTools())
+                {
+                    Debug.Log("Condition failed: player has tools");
+                    return false;
+                }
+                break;
+        }
+        return true;
     }
 
     private void SelectChoice(DialogueChoice choice)

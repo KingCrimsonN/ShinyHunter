@@ -183,6 +183,12 @@ public class ToolInventoryManager : MonoBehaviour, ISaveable
         return total;
     }
 
+    public bool HasTools()
+    {
+        print("TOTAL TOOLS: " + GetTotalOfAllTools());
+        return GetTotalOfAllTools() > 0;
+    }
+
     /// <summary>
     /// The "Sort" button's action for a fixed-slot inventory: gather the
     /// filled slots, sort them (here: alphabetically by name), and rewrite

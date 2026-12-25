@@ -219,7 +219,7 @@ public class UIManager : MonoBehaviour
     /// whether that popup registered a closer; (3) otherwise -> open the
     /// tablet to Settings.
     /// </summary>
-    private void HandleEscape()
+    public void HandleEscape()
     {
         if (tabletUI != null && tabletUI.activeSelf)
         {

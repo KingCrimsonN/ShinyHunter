@@ -10,29 +10,27 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d7580879a6c3ad34dac19f29f1c235e0, type: 3}
-  m_Name: AuntieQuestions
+  m_Name: Auntie_2 Questions
   m_EditorClassIdentifier: Assembly-CSharp::DialogueNodeData
   lines:
-  - Do you need any help?
+  - Oh! and what could that be?
   choices:
-  - label: How do I start?
+  - label: How do the meals work?
     actionId: 
-    nextNode: {fileID: 11400000, guid: efee9185cef8bdd458e27aa6e09489a8, type: 2}
-  - label: I don't have any tools!
-    actionId: GetTools
-    nextNode: {fileID: 11400000, guid: 5e150a3d8477e8844ae8bc75d0f3b01a, type: 2}
-  - label: Stews?
-    actionId: 
+    conditionId: 
     nextNode: {fileID: 11400000, guid: 45067fa25269bab4692e7a2a96caad2f, type: 2}
-  - label: How do I catch critters?
+  - label: I don't know how to catch Criturs.
     actionId: 
+    conditionId: 
     nextNode: {fileID: 11400000, guid: 3becfdcc8a65ed145b0f536b176c4d8f, type: 2}
-  - label: How do I make money?
+  - label: How do I earn money?
     actionId: 
+    conditionId: 
     nextNode: {fileID: 11400000, guid: 4b2fb4eb229912a4b8e3aee8534e3d9a, type: 2}
-  - label: Thank you, see you soon!
+  - label: Nevermind, I just remembered.
     actionId: 
-    nextNode: {fileID: 11400000, guid: d25aba5dbbe0eb141a6ff2fafde883e9, type: 2}
+    conditionId: 
+    nextNode: {fileID: 11400000, guid: d2ff601c1a5448fbb30ebc7fa551c5a6, type: 2}
   defaultNextNode: {fileID: 0}
   textLinks:
     table: Dialogue

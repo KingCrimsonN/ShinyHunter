@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7580879a6c3ad34dac19f29f1c235e0, type: 3}
+  m_Name: Auntie_1 Normal
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNodeData
+  lines:
+  - 'What do you want, kiddo?
+
+'
+  choices:
+  - label: I don't have any dolls
+    actionId: GetTools
+    conditionId: NoTools
+    nextNode: {fileID: 11400000, guid: 5e150a3d8477e8844ae8bc75d0f3b01a, type: 2}
+  - label: I don't remember something...
+    actionId: 
+    conditionId: 
+    nextNode: {fileID: 11400000, guid: 31784f8403b31084fa0606ad70fafb01, type: 2}
+  - label: Nothing, thanks.
+    actionId: 
+    conditionId: 
+    nextNode: {fileID: 11400000, guid: d25aba5dbbe0eb141a6ff2fafde883e9, type: 2}
+  defaultNextNode: {fileID: 0}
+  textLinks:
+    table: Dialogue
+    links:
+    - hash: -1111136766
+      id: 39065088006
+    - hash: -1004571985
+      id: 39065088007
+    - hash: -2106372073
+      id: 39065088008
+    - hash: -658971879
+      id: 39065088009
+    - hash: 579608035
+      id: 39065088010
+    - hash: -1021799366
+      id: 39065088011
+    - hash: 2011294333
+      id: 39065088012

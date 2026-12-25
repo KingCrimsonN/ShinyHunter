@@ -35,6 +35,9 @@ public class DialogueChoice
     [Tooltip("Optional. Identifies custom functionality for this choice (e.g. \"OpenTransformStation\", \"ClaimMoney\") - dispatched via DialogueManager.OnChoiceAction. Leave blank if this choice should just progress or end the dialogue with no side effect.")]
     public string actionId;
 
+    [Tooltip("Optional. Custom condition for whether this choice is available to the player")]
+    public string conditionId;
+
     [Tooltip("Optional. Which node to continue to after this choice. Leave null to end the conversation (e.g. an \"Exit\" choice), or point back at the node this choice lives on to create a repeating menu (e.g. \"Claim Money\" looping back to the same options).")]
     public DialogueNodeData nextNode;
 }

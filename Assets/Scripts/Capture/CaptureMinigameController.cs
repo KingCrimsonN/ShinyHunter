@@ -194,6 +194,9 @@ public class CaptureMinigameController : MonoBehaviour
     private Vector3 dollBaseScale = Vector3.one;
     private Color dollBaseColor = Color.white;
     private Vector3 needleBaseScale = Vector3.one;
+    /// <summary>The object the needle's Animator moves (its stab clip animates anchoredPosition.y), and where it rests. See ResetNeedleAnimator.</summary>
+    private RectTransform needleAnimatedRect;
+    private Vector2 needleRestPosition;
 
     // ---------------- Per-run config, resolved once in BeginCapture from the equipped tool + creature rarity + active meal ----------------
 
@@ -227,6 +230,9 @@ public class CaptureMinigameController : MonoBehaviour
             dollBaseColor = centerIcon.color;
         }
         if (needleTransform != null) needleBaseScale = needleTransform.localScale;
+        // Read before the Animator has written anything: this is the needle's true rest position.
+        needleAnimatedRect = needleAnimator != null ? needleAnimator.transform as RectTransform : null;
+        if (needleAnimatedRect != null) needleRestPosition = needleAnimatedRect.anchoredPosition;
     }
 
     private void Update()
@@ -237,7 +243,9 @@ public class CaptureMinigameController : MonoBehaviour
         TickBarrierOrbit();
         TickTimer();
 
-        if (Input.GetKeyDown(hitKey))
+        // Not once the wheel is ending: the needle keeps spinning through EndSequence's short delay, and a press
+        // there used to score with a nail that was already spent.
+        if (!ending && Input.GetKeyDown(hitKey))
             HandleHitAttempt();
 
         if (timeRemaining <= 0f || attemptsRemaining <= 0 || hitsScored >= hitAreaCount)
@@ -536,7 +544,7 @@ public class CaptureMinigameController : MonoBehaviour
 
     private void HandleHitAttempt()
     {
-        if (cooldown) return;
+        if (cooldown || ending || attemptsRemaining <= 0) return; // no nails left = no hit, whatever is still on screen
         attemptsRemaining--;
         needleAnimator.SetTrigger("Hit");
         bool hitSomething = false;
@@ -621,8 +629,10 @@ public class CaptureMinigameController : MonoBehaviour
         HideForReveal(attemptsParent != null ? attemptsParent.transform : null);
         HideForReveal(timerRoot);
         // The needle and the marks it left on the doll go too. The needle's Animator is paused
-        // so its clips can't write the scale back over the tween.
+        // so its clips can't write the scale back over the tween - and the needle is put back at
+        // rest, or a stab cut off here would shrink away half-way into the doll.
         if (needleAnimator != null) needleAnimator.enabled = false;
+        if (needleAnimatedRect != null) needleAnimatedRect.anchoredPosition = needleRestPosition;
         HideForReveal(needleTransform);
         foreach (var mark in activeNeedleMarks)
             if (mark != null) HideForReveal(mark.transform);
@@ -750,7 +760,7 @@ public class CaptureMinigameController : MonoBehaviour
             needleTransform.DOKill();
             needleTransform.localScale = needleBaseScale;
         }
-        if (needleAnimator != null) needleAnimator.enabled = true;
+        ResetNeedleAnimator();
         // (needle marks are destroyed on close - ClearNeedleMarks - so they need no reset)
         if (centerIcon != null)
         {
@@ -760,6 +770,24 @@ public class CaptureMinigameController : MonoBehaviour
             centerIcon.color = dollBaseColor;
         }
         ClearFx();
+    }
+
+    /// <summary>
+    /// Puts the needle back at rest and makes its Animator start clean. An Animator that is disabled (the reveal) or
+    /// deactivated (the popup closing) mid-stab keeps the half-way position, and when it comes back on it takes THAT
+    /// as the value its idle state writes (Write Defaults) - so every later run the needle circled too close to the
+    /// doll. Rebinding after the reset makes it learn the right rest position again (and clears a pending Hit).
+    /// </summary>
+    private void ResetNeedleAnimator()
+    {
+        if (needleAnimator == null) return;
+        needleAnimator.enabled = true;
+        if (needleAnimatedRect != null) needleAnimatedRect.anchoredPosition = needleRestPosition;
+        if (needleAnimator.isActiveAndEnabled)
+        {
+            needleAnimator.Rebind();
+            needleAnimator.Update(0f);
+        }
     }
 
     /// <summary>Break particles at the barrier's middle, on the barrier ring.</summary>

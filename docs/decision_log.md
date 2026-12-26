@@ -2032,3 +2032,15 @@ All dex art/colors live on the `CritterFrames` asset; the sprites were assigned 
 - `Shop` is no longer an `IInteractable`: it sat on Virgil's object, and Interactor only uses the first
   `IInteractable` it finds, so component order decided between the shop and the dialogue. `Open()` replaced the toggling
   `Interact()`.
+
+## Capture wheel: no hit after the last nail; the needle Animator is rebound on reset
+
+- Input is ignored once the wheel is `ending` (and whenever no attempts are left). The needle keeps spinning through
+  EndSequence's 0.5 s delay, and the hit cooldown (0.3 s) is shorter than that delay, so a press there used to score
+  with a nail that was already spent.
+- The needle's stab clip animates `anchoredPosition.y`, and its idle state has Write Defaults on. Unity takes the
+  "default" an Animator writes from the property's value at the moment it is bound - i.e. when it is enabled or its
+  object activated. The reveal disables it, and closing the popup deactivates it; if that happened mid-stab (easy with
+  the extra press above), the half-way position became the new rest, and every later run the needle circled too close
+  to the doll. `ResetNeedleAnimator` puts the needle back at the rest position read in `Awake` and calls `Rebind()`, on
+  every open and close. Don't remove the Rebind as redundant - it is the fix.

@@ -47,9 +47,9 @@ behind the less obvious choices called out here.
 
 | File                           | Role                                                                                                                                                                                                                                 |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CaptureHitAreaUI.cs`          | One arc ("barrier") on the wheel — drawn via `Image.FillMethod.Radial360`, not a custom mesh. `UpdateAngle()` repositions it for moving barriers (Rare/Legendary rarities) without touching hit state — see `CaptureMinigameController.TickBarrierOrbit` |
+| `CaptureHitAreaUI.cs`          | One arc ("barrier") on the wheel — drawn via `Image.FillMethod.Radial360`, not a custom mesh. `UpdateAngle()` repositions it for moving barriers (Rare/Legendary rarities) without touching hit state — see `CaptureMinigameController.TickBarrierOrbit`. Arcs are reused: `SetArc` resets everything (hit, sparkle, broken caps, tweens) |
 | `CaptureMinigameConfig.cs`     | ScriptableObject. Rarity-indexed (0-3) barrier count/width/movement, creature max health, and post-hit dash speed/duration — read via `CaptureMinigameController.Instance`, not held directly by `CreatureAI` (scene-load-order reasons) — see decision log       |
-| `CaptureMinigameController.cs` | Spins the needle, resolves hits, computes final chance = points/barriers (a sparkly barrier is worth `ToolData.sparklyBarrierPoints`) + Capture Power's meal bonus + the tool's own family bonus. Head-start before play (`HeadStartRoutine`): Capture Power breaks barriers, then a family doll used on its family activates (doll grows, particles) and turns `sparklyBarrierCount` barriers sparkly. The doll's `activationColor` recolours those effects (`EffectRecolor`). Every run's barrier count/size/movement (rarity), time limit/attempts (tool), and time bonus (meal) are resolved fresh in `BeginCapture` — see decision log. `ForceEndMinigame()` lets `RunSummaryUI` cleanly resolve an in-progress capture when the expedition's overall time runs out mid-attempt. `BeginCapture` refuses once the run is over (`PlayerHealth.IsRunning`). Spawns `breakParticlesPrefab` at each broken barrier. End of a normal run = `EndSequence`: rolls the result, plays the reveal (nails/timer shrink, doll shrinks + bounces, success particles or vanish), then `CloseMinigame` applies it via `ICapturable.ResolveCapture`; `IsRunning` stays true through the reveal |
+| `CaptureMinigameController.cs` | Spins the needle, resolves hits, computes final chance = points/barriers (a sparkly barrier is worth `ToolData.sparklyBarrierPoints`) + Capture Power's meal bonus + the tool's own family bonus. Head-start before play (`HeadStartRoutine`): Capture Power breaks barriers, then a family doll used on its family activates (doll grows, particles) and turns `sparklyBarrierCount` barriers sparkly. The doll's `activationColor` recolours those effects (`EffectRecolor`). Every run's barrier count/size/movement (rarity), time limit/attempts (tool), and time bonus (meal) are resolved fresh in `BeginCapture` — see decision log. `ForceEndMinigame()` lets `RunSummaryUI` cleanly resolve an in-progress capture when the expedition's overall time runs out mid-attempt. `BeginCapture` refuses once the run is over (`PlayerHealth.IsRunning`). Spawns `breakParticlesPrefab` at each broken barrier. End of a normal run = `EndSequence`: rolls the result, plays the reveal (nails/timer shrink, doll shrinks + bounces, success particles or vanish), then `CloseMinigame` applies it via `ICapturable.ResolveCapture`; `IsRunning` stays true through the reveal. A press is judged over the needle's whole step since the last frame (`CaptureHitAreaUI.OverlapsSweep`), so low FPS doesn't make it late. The needle stab is a DOTween (no Animator). Barriers, nails, needle marks and effects are pooled (`UnityEngine.Pool.ObjectPool`), the always-used effects made at scene load. On low quality (`hideWorldUpToQualityLevel`, default 0 = "Mobile") the 3D world isn't drawn while it is open (`WorldRenderPause`) |
 | `CapturePopupUI.cs`            | Overlay toast on every capture (static `InventoryManager.OnCritterCaptured`): icon + rarity frame, "Shining Appy" name (`nameFormats`), NEW badge for the first catch of that species AT that rarity, double-yield badge. DOTween slide in from the left, hold, slide out; queued; unscaled time |
 
 ## Creature -> Resource Transform Station
@@ -77,7 +77,8 @@ via index-entry click, side arrows, or bookmarks, all through one flip animation
 | `CritterDexIngredientPopupUI.cs` | Name / description / 5 scent values of the shown ingredient, with a close button |
 | `CritterDexBookmarksUI.cs` | Index bookmark + one per family, wired in code; marks the active one, disables families with no critters |
 | `CritterDexIcons.cs` | `CritterDexIconStyle` + the shared 3-state icon rule (caught / locked silhouette `icons[4]` / undiscovered) used by grid entry, rarity buttons and portrait |
-| `CritterDexNewIndicator.cs` | Notification badge outside the dex (tablet Notes tab): shown while `InventoryManager.HasAnyNewInDex`. Grid entries / rarity buttons have their own optional `newBadge`; a critter page opens on its rarest new rarity, and showing a rarity calls `MarkSeenInDex` |
+
+| `CritterDexNewIndicator.cs` | Notification badge outside the dex (tablet Notes tab): shown while `InventoryManager.HasAnyNewInDex`. Grid entries / rarity buttons have their own optional `newBadge`; a critter page opens on its rarest new rarity, and showing a rarity calls `MarkSeenInDex` |
 
 ## Dialogue
 
@@ -158,6 +159,12 @@ via index-entry click, side arrows, or bookmarks, all through one flip animation
 Audio routing: Music.mixer and SoundFX.mixer output into Master.mixer's Master group; each mixer exposes its Master
 volume (`MasterVolume`, `MusicVolume`, `SFXVolume`). An AudioSource only obeys a slider if its Output is set to that
 mixer's group.
+
+`Audio/SoundFXManager.cs` (persistent, lowercase `instance`) plays one-shot sounds from a pool of copies of its Sound
+Object (`prewarmCount` made up front, more added on demand) - no AudioSource object is created or destroyed per sound.
+A Single scene load stops what is still playing. `UI/WorldRenderPause` (static, counted Pause/Resume) stops the main
+camera drawing the level behind a full-screen popup - the camera stays enabled for `Camera.main` users, and
+post-processing stays on (toggling it costs a hitch).
 
 ## Save system (Save/)
 

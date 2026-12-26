@@ -2042,5 +2042,38 @@ All dex art/colors live on the `CritterFrames` asset; the sprites were assigned 
   "default" an Animator writes from the property's value at the moment it is bound - i.e. when it is enabled or its
   object activated. The reveal disables it, and closing the popup deactivates it; if that happened mid-stab (easy with
   the extra press above), the half-way position became the new rest, and every later run the needle circled too close
-  to the doll. `ResetNeedleAnimator` puts the needle back at the rest position read in `Awake` and calls `Rebind()`, on
-  every open and close. Don't remove the Rebind as redundant - it is the fix.
+  to the doll. This was first fixed with a reset + `Rebind()`; it is now gone entirely, as the stab became a tween (see
+  "Capture wheel performance" below) - don't bring an Animator back onto the needle.
+
+## Capture wheel performance (profiled)
+
+- Profiled in a copy of the project (Level 5, Editor play mode, 1920x1080, vsync off, a stand-in creature, a Legendary
+  wheel with a family doll, 6 full runs). The wheel did NOT cost more per frame than normal play - the 3D camera
+  render (~2.7 ms CPU here) and the GPU kept running behind the 91% black panel, and the wheel's own UI added only
+  ~0.2 ms. Why it felt laggy on weak PCs: (1) it is the only precision-timing part of the game, so a frame rate that
+  is fine for walking reads as lag; (2) hitches at open/press/reveal (instantiating effects, barriers, nails, marks and
+  a new AudioSource object per sound).
+- So: the world isn't drawn while the wheel is open (`WorldRenderPause`; the camera keeps running so `Camera.main`
+  users still work, it just draws the UI layer only over black). Measured: wheel frames 9.8 ms -> 1.9 ms CPU, 3.6 ms ->
+  0.9 ms GPU. Post-processing stays ON: turning it off too saved another 0.3 ms GPU but made every close a ~25 ms
+  frame (URP rebuilding its render targets), vs ~11 ms with it left on.
+- Only on low settings: the faint world behind the panel is part of the look, so it is hidden only when the quality
+  level is at or below `hideWorldUpToQualityLevel` (default 0, the lowest level - "Mobile"; -1 = never). Read when the
+  wheel opens (Settings can't be opened during it).
+- Pooling broke `EffectRecolor`: it recoloured the effect's CURRENT colours, multiplying in the doll colour's
+  brightness each time, so a reused activation / sparkly-break effect got darker on every wheel (4 of the 5 dolls'
+  colours are below full brightness; the Plant doll's would be at ~1/3 after three wheels). It now remembers each
+  instance's original colours on the first call and always recolours from those. Checked in the profiling copy: 10
+  wheels cycling all five dolls - every effect active and emitting the same particle count as the original code, and
+  each doll's colour unchanged on reuse. Pooled effects are also switched on only after being placed and recoloured. A press is judged over the
+  needle's whole step since the last frame, not only its end position. Everything the wheel spawns is pooled, the
+  always-used effects made at scene load. `SoundFXManager` pools its sources.
+- The stab is a DOTween now. The Animator wrote the needle's position every frame even at rest, and got stuck half-way
+  when disabled mid-stab (previous entry). An Animator still assigned in `needleAnimator` is switched off and its
+  object used as `needleBody`, so the prefab works unchanged until it is cleaned up.
+- Not done, on purpose: a nested Canvas for the moving parts. All of the wheel's canvas work measured ~0.2 ms a frame,
+  so splitting it would gain nothing measurable.
+- Still there: the FIRST wheel of a session has a 17-28 ms frame as it opens (measured in every setup, before and
+  after) - first use of its shaders/effects. Pooling and prewarming made it a little smaller, not gone. Measured in the
+  Editor; a built player precompiles shaders, so it may be smaller there. If it shows in builds, warm the effects'
+  shaders up at load (a ShaderVariantCollection, or drawing each effect once off-screen).

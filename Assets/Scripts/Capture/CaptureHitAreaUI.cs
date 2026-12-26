@@ -19,11 +19,9 @@ public class CaptureHitAreaUI : MonoBehaviour
     [SerializeField] private Color hitColor = new Color(0.3f, 1f, 0.4f, 0.9f);
 
     [Header("Edge Decorations")]
-    [Tooltip("Optional cap sprites marking each boundary of the arc - the radial fill alone can't draw these, so they're separate child Images positioned/rotated to sit at the arc's start and end angles.")]
+    [Tooltip("Optional cap sprites marking each boundary of the arc - the radial fill alone can't draw these, so they're separate child Images rotated to the arc's start and end angles. Set them up with their pivot at the wheel centre and the cap straight up at the ring radius.")]
     [SerializeField] private RectTransform startEdge;
     [SerializeField] private RectTransform endEdge;
-    [Tooltip("Distance from the wheel center to place edge sprites - should match this arc's own ring radius so they sit flush against it.")]
-    [SerializeField] private float edgeRadius = 100f;
 
     [SerializeField] private Sprite brokenEdgeSprite;
 
@@ -42,6 +40,8 @@ public class CaptureHitAreaUI : MonoBehaviour
 
     private Image startEdgeImage;
     private Image endEdgeImage;
+    private Sprite startEdgeSprite;
+    private Sprite endEdgeSprite;
 
     private Image image;
     private RectTransform rect;
@@ -68,10 +68,13 @@ public class CaptureHitAreaUI : MonoBehaviour
 
         if (startEdge != null) startEdgeImage = startEdge.GetComponent<Image>();
         if (endEdge != null) endEdgeImage = endEdge.GetComponent<Image>();
+        // Kept so a reused arc (the controller pools them) can take off the broken caps MarkHit put on.
+        if (startEdgeImage != null) startEdgeSprite = startEdgeImage.sprite;
+        if (endEdgeImage != null) endEdgeSprite = endEdgeImage.sprite;
         if (sparkleEffect != null) sparkleEffect.gameObject.SetActive(false);
     }
 
-    /// <summary>Places and sizes this arc on the wheel. Resets hit state.</summary>
+    /// <summary>Places and sizes this arc on the wheel. Resets everything - hit, sparkle, tweens - as arcs are reused.</summary>
     public void SetArc(float startAngle, float widthDegrees)
     {
         StartAngle = startAngle;
@@ -80,6 +83,14 @@ public class CaptureHitAreaUI : MonoBehaviour
         IsHit = false;
         StopSparkle();
         IsSparkly = false;
+
+        rect.DOKill();
+        rect.localScale = Vector3.one;
+        image.DOKill();
+        startEdgeImage?.DOKill();
+        endEdgeImage?.DOKill();
+        if (startEdgeImage != null) startEdgeImage.sprite = startEdgeSprite;
+        if (endEdgeImage != null) endEdgeImage.sprite = endEdgeSprite;
 
         // Negated because Unity's positive Z rotation is counter-clockwise,
         // while our angle convention is clockwise-from-top. Flip both signs
@@ -95,35 +106,49 @@ public class CaptureHitAreaUI : MonoBehaviour
         if (endEdgeImage != null) endEdgeImage.color = unhitColor;
     }
 
-    /// <summary>Places an edge sprite at a given boundary angle, same clockwise-from-top convention as the arc/needle.</summary>
-    private void PositionEdge(RectTransform edge, float angle)
+    /// <summary>Turns an edge sprite to a boundary angle (relative to the arc's start), same clockwise-from-top convention as the arc/needle.</summary>
+    private static void PositionEdge(RectTransform edge, float angle)
     {
-        if (edge == null) return;
-
-        Quaternion rotation = Quaternion.Euler(0f, 0f, -angle);
-        // edge.anchoredPosition = (Vector2)(rotation * Vector3.up * edgeRadius);
-        edge.localRotation = rotation;
+        if (edge != null) edge.localRotation = Quaternion.Euler(0f, 0f, -angle);
     }
 
     /// <summary>Is the needle angle (same clockwise-from-top convention) currently inside this arc?</summary>
     public bool ContainsAngle(float angle)
     {
-        float delta = ((angle - StartAngle) % 360f + 360f) % 360f;
-        return delta <= WidthDegrees;
+        return Wrap(angle - StartAngle) <= WidthDegrees;
     }
+
+    /// <summary>
+    /// Did the needle cross this arc while moving sweep degrees clockwise from fromAngle (negative = anticlockwise)?
+    /// True if it started inside, or the arc's start lies within the step.
+    /// </summary>
+    public bool OverlapsSweep(float fromAngle, float sweep)
+    {
+        if (sweep < 0f) { fromAngle += sweep; sweep = -sweep; }
+        if (sweep >= 360f) return true;
+        return ContainsAngle(fromAngle) || Wrap(StartAngle - fromAngle) <= sweep;
+    }
+
+    /// <summary>The angle in this arc nearest to angle (the angle itself if it is inside) - where a needle mark goes.</summary>
+    public float ClosestAngleTo(float angle)
+    {
+        if (ContainsAngle(angle)) return angle;
+        float end = StartAngle + WidthDegrees;
+        return Mathf.Abs(Mathf.DeltaAngle(angle, StartAngle)) <= Mathf.Abs(Mathf.DeltaAngle(angle, end)) ? StartAngle : end;
+    }
+
+    private static float Wrap(float angle) => (angle % 360f + 360f) % 360f;
 
     /// <summary>
     /// Moves this arc to a new absolute start angle - used by moving
     /// barriers (rarities where CaptureMinigameConfig.barriersMovePerRarity
     /// is true). Purely visual/positional - does NOT touch hit state or color,
-    /// unlike SetArc.
+    /// unlike SetArc. (The edge caps are children, so they turn with it.)
     /// </summary>
     public void UpdateAngle(float newStartAngle)
     {
         StartAngle = newStartAngle;
         rect.localRotation = Quaternion.Euler(0f, 0f, -newStartAngle);
-        PositionEdge(startEdge, 0);
-        PositionEdge(endEdge, WidthDegrees);
     }
 
     /// <summary>
@@ -167,7 +192,7 @@ public class CaptureHitAreaUI : MonoBehaviour
         if (sparkleEffect != null)
         {
             sparkleEffect.localRotation = Quaternion.Euler(0f, 0f, -WidthDegrees * 0.5f); // the arc's middle - it turns with the arc
-            EffectRecolor.Apply(sparkleEffect.gameObject, sparklyColor); // once: each barrier is a fresh instance
+            EffectRecolor.Apply(sparkleEffect.gameObject, sparklyColor); // from its original colours - barriers are reused
             sparkleEffect.gameObject.SetActive(true);
             foreach (var ps in sparkleEffect.GetComponentsInChildren<ParticleSystem>(true))
             {
@@ -192,10 +217,11 @@ public class CaptureHitAreaUI : MonoBehaviour
         StopSparkle(); // its pulse would paint over the hit colour
         image.color = hitColor;
 
-        if (startEdgeImage != null) startEdgeImage.GetComponent<Image>().sprite = brokenEdgeSprite;
-        if (endEdgeImage != null) endEdgeImage.GetComponent<Image>().sprite = brokenEdgeSprite;
-
-        startEdgeImage?.DOColor(hitColor, 0.2f);
-        endEdgeImage?.DOColor(hitColor, 0.2f);
+        foreach (var edge in new[] { startEdgeImage, endEdgeImage })
+        {
+            if (edge == null) continue;
+            edge.sprite = brokenEdgeSprite;
+            edge.DOColor(hitColor, 0.2f).SetLink(gameObject);
+        }
     }
 }

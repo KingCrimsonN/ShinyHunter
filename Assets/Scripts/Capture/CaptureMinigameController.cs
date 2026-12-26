@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 using System.Collections;
 using DG.Tweening;
+using UnityEngine.Pool;
 
 /// <summary>
 /// Drives the capture minigame: spins a needle around a wheel with randomly
@@ -39,9 +39,8 @@ public class CaptureMinigameController : MonoBehaviour
 {
     public static CaptureMinigameController Instance { get; private set; }
 
-    [Header("Player refs (disabled while minigame is active)")]
-    [SerializeField] private FirstPersonController playerMovement;
-    [SerializeField] private PlayerCapture playerCapture;
+    [Header("Player refs")]
+    [Tooltip("Gets a short extra cooldown when the wheel closes, so the closing click doesn't also use the tool. (Freezing the player is PlayerStateManager's job.)")]
     [SerializeField] private ToolEquipController toolEquip;
 
     [Header("Balance Config")]
@@ -50,7 +49,6 @@ public class CaptureMinigameController : MonoBehaviour
 
     [Header("UI - Attempts")]
     [SerializeField] private GameObject attemptPrefab;
-    [SerializeField] private GameObject[] attemptIcons;
     [SerializeField] private GameObject attemptsParent;
 
     [Header("UI - Popup")]
@@ -59,11 +57,15 @@ public class CaptureMinigameController : MonoBehaviour
     [Tooltip("Shown if no tool is currently equipped.")]
     [SerializeField] private Sprite defaultCenterIcon;
     [SerializeField] private Slider timerSlider;
-    [SerializeField] private TMP_Text attemptsText;
+    [Tooltip("On low settings, stop drawing the 3D world while the wheel is open (WorldRenderPause): it is most of a frame's cost, and the panel covers it almost entirely (the faint world behind it turns black). Applies when the quality level - Project Settings > Quality, picked in the Settings menu - is at or below this index: 0 = the lowest ('Mobile'). -1 = never.")]
+    [SerializeField, Min(-1)] private int hideWorldUpToQualityLevel = -1;
 
     [Header("UI - Wheel")]
-    [Tooltip("The needle's own RectTransform, pivot at its base (e.g. 0.5, 0), positioned at the wheel's center.")]
+    [Tooltip("The needle's pivot (it spins), positioned at the wheel's center.")]
     [SerializeField] private RectTransform needleTransform;
+    [Tooltip("The needle image under it, which stabs toward the doll on each attempt (a tween - see Needle Stab).")]
+    [SerializeField] private RectTransform needleBody;
+    [Tooltip("Legacy: the old stab Animator. If set, it is switched off and its object used as Needle Body. Remove the Animator component from the needle and clear this.")]
     [SerializeField] private Animator needleAnimator;
     [Tooltip("Parent for spawned hit-area arcs, positioned at the wheel's center (pivot 0.5, 0.5).")]
     [SerializeField] private RectTransform hitAreaParent;
@@ -75,6 +77,14 @@ public class CaptureMinigameController : MonoBehaviour
     [SerializeField] private float needleMarkRadius = 100f;
     [Tooltip("If true, a mark is left for every attempt (hit or miss). If false, only successful hits leave one.")]
     [SerializeField] private bool markOnMissToo = true;
+
+    [Header("Needle Stab")]
+    [Tooltip("How far the needle body moves (down its own length, toward the doll) at the deepest point of a stab.")]
+    [SerializeField] private float stabDistance = 226.55f;
+    [Tooltip("Seconds to reach the deepest point.")]
+    [SerializeField, Min(0f)] private float stabInDuration = 0.035f;
+    [Tooltip("Seconds to come back.")]
+    [SerializeField, Min(0f)] private float stabOutDuration = 0.09f;
 
     [Header("Default Settings (fallbacks - see Balance Config / ToolData for the real per-run values)")]
     [Tooltip("Fallback barrier count/attempt count, used only if config or the equipped tool is unassigned.")]
@@ -166,6 +176,8 @@ public class CaptureMinigameController : MonoBehaviour
     private CreatureData creatureData;
     private readonly List<CaptureHitAreaUI> activeHitAreas = new List<CaptureHitAreaUI>();
     private readonly List<GameObject> activeNeedleMarks = new List<GameObject>();
+    /// <summary>This run's nails, in order: the one at index attemptsRemaining hides when an attempt is spent.</summary>
+    private readonly List<GameObject> attemptIcons = new List<GameObject>();
 
     private int hitAreaCount;
     private float hitAreaWidthDegrees;
@@ -177,9 +189,13 @@ public class CaptureMinigameController : MonoBehaviour
     /// <summary>What the capture chance is worked out from: 1 per barrier broken, more for a sparkly one.</summary>
     private int pointsScored;
     private float needleAngle;
+    /// <summary>Degrees the needle moved this frame, and the barriers (orbit) - a press is judged over the whole step (see HandleHitAttempt).</summary>
+    private float needleStep;
+    private float orbitStep;
 
     private bool ending;
-    private bool cooldown;
+    /// <summary>No new attempt before this time (Default Cooldown after each one).</summary>
+    private float cooldownUntil;
     /// <summary>The head-start (Capture Power breaking barriers, the doll activating) is playing - the wheel is on hold.</summary>
     private bool autoBreaking;
     /// <summary>The result reveal is playing (ResultRoutine) - no input, the wheel is frozen.</summary>
@@ -190,13 +206,22 @@ public class CaptureMinigameController : MonoBehaviour
     private bool rolledSuccess;
     private bool resultSoundPlayed;
 
-    private readonly List<GameObject> activeFx = new List<GameObject>();
     private Vector3 dollBaseScale = Vector3.one;
     private Color dollBaseColor = Color.white;
     private Vector3 needleBaseScale = Vector3.one;
-    /// <summary>The object the needle's Animator moves (its stab clip animates anchoredPosition.y), and where it rests. See ResetNeedleAnimator.</summary>
-    private RectTransform needleAnimatedRect;
     private Vector2 needleRestPosition;
+    private bool worldHidden;
+
+    // ---------------- Pools: everything the wheel spawns is reused across presses and runs, never destroyed mid-wheel ----------------
+
+    private ObjectPool<CaptureHitAreaUI> hitAreaPool;
+    private ObjectPool<GameObject> nailPool;
+    private ObjectPool<GameObject> markPool;
+    /// <summary>One pool per effect prefab, and apart for recoloured copies (EffectRecolor greys their colour-over-lifetime for good).</summary>
+    private readonly Dictionary<(GameObject prefab, bool recolored), ObjectPool<GameObject>> fxPools = new Dictionary<(GameObject, bool), ObjectPool<GameObject>>();
+    private struct LiveFx { public GameObject instance; public ObjectPool<GameObject> pool; public float until; }
+    private readonly List<LiveFx> activeFx = new List<LiveFx>();
+    private static readonly List<ParticleSystem> particleBuffer = new List<ParticleSystem>();
 
     // ---------------- Per-run config, resolved once in BeginCapture from the equipped tool + creature rarity + active meal ----------------
 
@@ -230,13 +255,28 @@ public class CaptureMinigameController : MonoBehaviour
             dollBaseColor = centerIcon.color;
         }
         if (needleTransform != null) needleBaseScale = needleTransform.localScale;
-        // Read before the Animator has written anything: this is the needle's true rest position.
-        needleAnimatedRect = needleAnimator != null ? needleAnimator.transform as RectTransform : null;
-        if (needleAnimatedRect != null) needleRestPosition = needleAnimatedRect.anchoredPosition;
+
+        // The stab used to be an Animator, which wrote the needle's position every frame even at rest (and could
+        // get stuck half-way - see decision log). It is a tween now; an Animator still assigned is switched off.
+        if (needleAnimator != null)
+        {
+            if (needleBody == null) needleBody = needleAnimator.transform as RectTransform;
+            needleAnimator.enabled = false;
+        }
+        if (needleBody != null) needleRestPosition = needleBody.anchoredPosition;
+
+        CreatePools();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+        ShowWorld(); // a scene unloading with the wheel open
     }
 
     private void Update()
     {
+        ReleaseExpiredFx();
         if (!IsRunning || autoBreaking || revealing) return;
 
         TickNeedle();
@@ -312,7 +352,7 @@ public class CaptureMinigameController : MonoBehaviour
         targetCreature.StartCapture();
 
         ending = false;
-        cooldown = false;
+        cooldownUntil = 0f;
         revealing = false;
         resultRolled = false;
         rolledSuccess = false;
@@ -348,9 +388,12 @@ public class CaptureMinigameController : MonoBehaviour
         hitsScored = 0;
         pointsScored = 0;
         needleAngle = 0f;
+        needleStep = 0f;
+        orbitStep = 0f;
         IsRunning = true;
 
         PlayerStateManager.Instance.Freeze();
+        // if (QualitySettings.GetQualityLevel() <= hideWorldUpToQualityLevel) HideWorld();
 
         SetupAttemptsUI();
         SetupCenterIcon();
@@ -483,33 +526,44 @@ public class CaptureMinigameController : MonoBehaviour
 
     private static Color WithAlpha(Color c, float a) { c.a = a; return c; }
 
+    private void HideWorld()
+    {
+        if (worldHidden) return;
+        worldHidden = true;
+        WorldRenderPause.Pause();
+    }
+
+    private void ShowWorld()
+    {
+        if (!worldHidden) return;
+        worldHidden = false;
+        WorldRenderPause.Resume();
+    }
+
     private void SetupAttemptsUI()
     {
-        if (attemptsParent != null)
+        ClearAttemptsUI();
+        if (nailPool == null) return;
+
+        for (int i = 0; i < attemptsAtStart; i++)
         {
-            attemptIcons = new GameObject[attemptsAtStart];
-            for (int i = 0; i < attemptsAtStart; i++)
-            {
-                var icon = Instantiate(attemptPrefab, attemptsParent.transform);
-                attemptIcons[i] = icon;
-            }
+            var icon = nailPool.Get();
+            icon.transform.SetAsLastSibling(); // the layout shows them in attemptIcons order
+            attemptIcons.Add(icon);
         }
     }
 
     private void ClearAttemptsUI()
     {
-        if (attemptsParent != null)
-        {
-            foreach (Transform child in attemptsParent.transform)
-            {
-                Destroy(child.gameObject);
-            }
-        }
+        foreach (var icon in attemptIcons)
+            if (icon != null) nailPool.Release(icon);
+        attemptIcons.Clear();
     }
 
     private void TickNeedle()
     {
-        needleAngle = (needleAngle + needleSpeed * Time.deltaTime) % 360f;
+        needleStep = needleSpeed * Time.deltaTime;
+        needleAngle = (needleAngle + needleStep) % 360f;
 
         if (needleTransform != null)
             needleTransform.localRotation = Quaternion.Euler(0f, 0f, -needleAngle); // see CaptureHitAreaUI for the sign note
@@ -531,9 +585,10 @@ public class CaptureMinigameController : MonoBehaviour
     /// </summary>
     private void TickBarrierOrbit()
     {
-        if (!barriersMoving || barrierOrbitSpeed <= 0f) return;
+        if (!barriersMoving || barrierOrbitSpeed <= 0f) { orbitStep = 0f; return; }
 
-        barrierOrbitOffset += barrierOrbitDirection * barrierOrbitSpeed * Time.deltaTime;
+        orbitStep = barrierOrbitDirection * barrierOrbitSpeed * Time.deltaTime;
+        barrierOrbitOffset += orbitStep;
 
         foreach (var area in activeHitAreas)
         {
@@ -542,16 +597,27 @@ public class CaptureMinigameController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// One attempt. A press is judged over the needle's whole step since the last frame, not just where it ended
+    /// up: the click happened somewhere in that step, and at a low frame rate a step is 6-9 degrees or more (180
+    /// degrees/s at 30-20 FPS) - judging only the end point made the wheel feel late and unfair on slower PCs.
+    /// </summary>
     private void HandleHitAttempt()
     {
-        if (cooldown || ending || attemptsRemaining <= 0) return; // no nails left = no hit, whatever is still on screen
+        if (Time.time < cooldownUntil || ending || attemptsRemaining <= 0) return; // no nails left = no hit, whatever is still on screen
         attemptsRemaining--;
-        needleAnimator.SetTrigger("Hit");
+        PlayStab();
+
+        float markAngle = needleAngle;
         bool hitSomething = false;
         foreach (var area in activeHitAreas)
         {
-            if (!area.IsHit && area.ContainsAngle(needleAngle))
+            if (area.IsHit) continue;
+            // Moving barriers turned too this frame, so the step is measured against them (needle minus orbit).
+            float step = needleStep - orbitStep;
+            if (area.OverlapsSweep(needleAngle - step, step))
             {
+                markAngle = area.ClosestAngleTo(needleAngle);
                 bool sparkly = area.IsSparkly;
                 area.MarkHit();
                 SpawnBreakParticles(area);
@@ -579,10 +645,10 @@ public class CaptureMinigameController : MonoBehaviour
         }
 
         if (hitSomething || markOnMissToo)
-            SpawnNeedleMark();
+            SpawnNeedleMark(markAngle);
 
         UpdateAttemptsUI();
-        StartCoroutine(CoolDown());
+        cooldownUntil = Time.time + defaultCooldown;
     }
 
     /// <summary>
@@ -628,11 +694,9 @@ public class CaptureMinigameController : MonoBehaviour
 
         HideForReveal(attemptsParent != null ? attemptsParent.transform : null);
         HideForReveal(timerRoot);
-        // The needle and the marks it left on the doll go too. The needle's Animator is paused
-        // so its clips can't write the scale back over the tween - and the needle is put back at
-        // rest, or a stab cut off here would shrink away half-way into the doll.
-        if (needleAnimator != null) needleAnimator.enabled = false;
-        if (needleAnimatedRect != null) needleAnimatedRect.anchoredPosition = needleRestPosition;
+        // The needle and the marks it left on the doll go too (a stab still playing is cut, so the needle shrinks
+        // away from its rest position, not half-way into the doll).
+        ResetNeedle();
         HideForReveal(needleTransform);
         foreach (var mark in activeNeedleMarks)
             if (mark != null) HideForReveal(mark.transform);
@@ -693,7 +757,6 @@ public class CaptureMinigameController : MonoBehaviour
         revealing = false;
         HideVignetteNow();
         ResetRevealVisuals();
-        cooldown = false; // a CoolDown() coroutine cancelled by ForceEndMinigame would otherwise leave this stuck true forever
 
         // The tool is remembered from when the wheel STARTED (equippedToolForThisRun) -
         // the doll was consumed the moment the throw landed, so for the last
@@ -703,6 +766,7 @@ public class CaptureMinigameController : MonoBehaviour
         bool success = targetCreature != null && targetCreature.ResolveCapture(rolled, extraYieldChance);
 
         if (popupRoot != null) popupRoot.SetActive(false);
+        ShowWorld();
 
         if (!forceEnd)
         {
@@ -760,7 +824,7 @@ public class CaptureMinigameController : MonoBehaviour
             needleTransform.DOKill();
             needleTransform.localScale = needleBaseScale;
         }
-        ResetNeedleAnimator();
+        ResetNeedle();
         // (needle marks are destroyed on close - ClearNeedleMarks - so they need no reset)
         if (centerIcon != null)
         {
@@ -772,22 +836,25 @@ public class CaptureMinigameController : MonoBehaviour
         ClearFx();
     }
 
-    /// <summary>
-    /// Puts the needle back at rest and makes its Animator start clean. An Animator that is disabled (the reveal) or
-    /// deactivated (the popup closing) mid-stab keeps the half-way position, and when it comes back on it takes THAT
-    /// as the value its idle state writes (Write Defaults) - so every later run the needle circled too close to the
-    /// doll. Rebinding after the reset makes it learn the right rest position again (and clears a pending Hit).
-    /// </summary>
-    private void ResetNeedleAnimator()
+    /// <summary>The needle body stabs toward the doll and back (it used to be an Animator - see Awake).</summary>
+    private void PlayStab()
     {
-        if (needleAnimator == null) return;
-        needleAnimator.enabled = true;
-        if (needleAnimatedRect != null) needleAnimatedRect.anchoredPosition = needleRestPosition;
-        if (needleAnimator.isActiveAndEnabled)
-        {
-            needleAnimator.Rebind();
-            needleAnimator.Update(0f);
-        }
+        if (needleBody == null) return;
+        needleBody.DOKill(complete: false);
+        needleBody.anchoredPosition = needleRestPosition;
+        DOTween.Sequence()
+            .Append(needleBody.DOAnchorPos(needleRestPosition + Vector2.down * stabDistance, stabInDuration).SetEase(Ease.OutQuad))
+            .Append(needleBody.DOAnchorPos(needleRestPosition, stabOutDuration).SetEase(Ease.InOutSine))
+            .SetTarget(needleBody)
+            .SetLink(needleBody.gameObject);
+    }
+
+    /// <summary>Cuts a stab short and puts the needle body back at rest.</summary>
+    private void ResetNeedle()
+    {
+        if (needleBody == null) return;
+        needleBody.DOKill(complete: false);
+        needleBody.anchoredPosition = needleRestPosition;
     }
 
     /// <summary>Break particles at the barrier's middle, on the barrier ring.</summary>
@@ -806,35 +873,105 @@ public class CaptureMinigameController : MonoBehaviour
     {
         if (prefab == null || parent == null) return;
 
-        var fx = Instantiate(prefab, parent, false);
+        var pool = FxPool(prefab, recolor.HasValue);
+        var fx = pool.Get();
         var t = fx.transform;
+        t.SetParent(parent, false);
         t.localPosition = new Vector3(localPosition.x, localPosition.y, prefab.transform.localPosition.z);
         t.localRotation = localRotation * prefab.transform.localRotation;
+        t.localScale = prefab.transform.localScale;
         t.SetAsLastSibling(); // draws over the wheel (UI particle renderers sort by sibling order)
-        if (recolor.HasValue) EffectRecolor.Apply(fx, recolor.Value);
+        if (recolor.HasValue) EffectRecolor.Apply(fx, recolor.Value); // from its original colours, so reuse is safe
+        fx.SetActive(true); // only now, placed and coloured (the pool hands it out inactive)
 
-        foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true))
+        fx.GetComponentsInChildren(true, particleBuffer);
+        foreach (var ps in particleBuffer)
         {
             ps.Clear(false);
             ps.Play(false);
         }
 
-        activeFx.Add(fx);
-        Destroy(fx, fxLifetime);
+        activeFx.Add(new LiveFx { instance = fx, pool = pool, until = Time.time + fxLifetime });
+    }
+
+    private ObjectPool<GameObject> FxPool(GameObject prefab, bool recolored)
+    {
+        var key = (prefab, recolored);
+        if (!fxPools.TryGetValue(key, out var pool))
+        {
+            pool = new ObjectPool<GameObject>(
+                () => { var fx = Instantiate(prefab, hitAreaParent, false); fx.SetActive(false); return fx; },
+                null, // SpawnFx switches it on once it is placed
+                fx => fx.SetActive(false),
+                fx => Destroy(fx));
+            fxPools[key] = pool;
+        }
+        return pool;
+    }
+
+    /// <summary>Effects go back to their pool after FX Lifetime (Update) - or all at once when the wheel closes.</summary>
+    private void ReleaseExpiredFx()
+    {
+        for (int i = activeFx.Count - 1; i >= 0; i--)
+        {
+            if (activeFx[i].until > Time.time) continue;
+            ReleaseFx(activeFx[i]);
+            activeFx.RemoveAt(i);
+        }
     }
 
     private void ClearFx()
     {
-        foreach (var fx in activeFx)
-            if (fx != null) Destroy(fx);
+        foreach (var fx in activeFx) ReleaseFx(fx);
         activeFx.Clear();
     }
 
-    private IEnumerator CoolDown()
+    private static void ReleaseFx(LiveFx fx)
     {
-        cooldown = true;
-        yield return new WaitForSeconds(defaultCooldown);
-        cooldown = false;
+        if (fx.instance != null) fx.pool.Release(fx.instance);
+    }
+
+    /// <summary>
+    /// Sets up the pools and makes the effects the wheel always uses up front, at scene load, so the first wheel
+    /// doesn't pay for instantiating them mid-play. (A doll's own Activation Particles are made the first time.)
+    /// </summary>
+    private void CreatePools()
+    {
+        if (hitAreaPrefab != null && hitAreaParent != null)
+            hitAreaPool = new ObjectPool<CaptureHitAreaUI>(
+                () => Instantiate(hitAreaPrefab, hitAreaParent),
+                a => a.gameObject.SetActive(true),
+                a => a.gameObject.SetActive(false),
+                a => Destroy(a.gameObject));
+
+        if (attemptPrefab != null && attemptsParent != null)
+            nailPool = new ObjectPool<GameObject>(
+                () => Instantiate(attemptPrefab, attemptsParent.transform),
+                n => n.SetActive(true),
+                n => n.SetActive(false),
+                n => Destroy(n));
+
+        if (needleHitMark != null && needleTransform != null)
+            markPool = new ObjectPool<GameObject>(
+                () => Instantiate(needleHitMark, needleTransform.parent),
+                m => { m.transform.DOKill(); m.transform.localScale = needleHitMark.transform.localScale; m.SetActive(true); }, // the reveal shrinks marks to 0
+                m => m.SetActive(false),
+                m => Destroy(m));
+
+        if (hitAreaParent == null) return;
+        Prewarm(breakParticlesPrefab, false, 2);
+        Prewarm(successParticlesPrefab, false, 1);
+        Prewarm(defaultActivationParticles, true, 1);
+        Prewarm(sparklyBreakParticlesPrefab, true, 1);
+    }
+
+    private void Prewarm(GameObject prefab, bool recolored, int count)
+    {
+        if (prefab == null) return;
+        var pool = FxPool(prefab, recolored);
+        var made = new List<GameObject>();
+        for (int i = 0; i < count; i++) made.Add(pool.Get());
+        foreach (var fx in made) pool.Release(fx);
     }
 
     private void SetupCenterIcon()
@@ -846,21 +983,21 @@ public class CaptureMinigameController : MonoBehaviour
     }
 
     /// <summary>
-    /// Places a needle-mark instance at the doll's edge, at the current
-    /// needle angle - same clockwise-from-top convention as the needle
-    /// and hit areas, so it visually lines up with wherever the needle
-    /// currently points. Parented under needleTransform.parent (the
+    /// Places a needle mark at the doll's edge, at the given angle (where the
+    /// needle hit, or is) - same clockwise-from-top convention as the needle
+    /// and hit areas. Parented under needleTransform.parent (the
     /// wheel's center pivot), NOT under hitAreaParent, since marks should
     /// persist independently of hit-area lifetime.
     /// </summary>
-    private void SpawnNeedleMark()
+    private void SpawnNeedleMark(float angle)
     {
-        if (needleHitMark == null || needleTransform == null) return;
+        if (markPool == null) return;
 
-        Quaternion markRotation = Quaternion.Euler(0f, 0f, -needleAngle);
+        Quaternion markRotation = Quaternion.Euler(0f, 0f, -angle);
         Vector2 localOffset = markRotation * Vector3.up * needleMarkRadius;
 
-        var mark = Instantiate(needleHitMark, needleTransform.parent);
+        var mark = markPool.Get();
+        mark.transform.SetAsLastSibling();
         var markRect = mark.transform as RectTransform;
 
         if (markRect != null)
@@ -882,7 +1019,7 @@ public class CaptureMinigameController : MonoBehaviour
     private void ClearNeedleMarks()
     {
         foreach (var mark in activeNeedleMarks)
-            if (mark != null) Destroy(mark);
+            if (mark != null) markPool.Release(mark);
 
         activeNeedleMarks.Clear();
     }
@@ -890,6 +1027,7 @@ public class CaptureMinigameController : MonoBehaviour
     private void SpawnHitAreas()
     {
         ClearHitAreas();
+        if (hitAreaPool == null) return;
 
         var usedStarts = new List<float>();
         const int maxAttemptsPerArea = 50;
@@ -918,8 +1056,8 @@ public class CaptureMinigameController : MonoBehaviour
 
             usedStarts.Add(start);
 
-            var areaUI = Instantiate(hitAreaPrefab, hitAreaParent);
-            areaUI.SetArc(start, hitAreaWidthDegrees);
+            var areaUI = hitAreaPool.Get();
+            areaUI.SetArc(start, hitAreaWidthDegrees); // resets everything a previous run left on a reused arc
             activeHitAreas.Add(areaUI);
         }
     }
@@ -938,7 +1076,7 @@ public class CaptureMinigameController : MonoBehaviour
     private void ClearHitAreas()
     {
         foreach (var area in activeHitAreas)
-            if (area != null) Destroy(area.gameObject);
+            if (area != null) hitAreaPool.Release(area);
 
         activeHitAreas.Clear();
     }
@@ -950,12 +1088,8 @@ public class CaptureMinigameController : MonoBehaviour
 
     private void UpdateAttemptsUI()
     {
-        if (attemptsRemaining == attemptsAtStart)
-        {
-            return;
-        }
-        if (attemptIcons != null && attemptsRemaining < attemptIcons.Length)
-            attemptIcons[Mathf.Max(0, attemptsRemaining)]?.SetActive(false);
+        if (attemptsRemaining >= 0 && attemptsRemaining < attemptIcons.Count)
+            attemptIcons[attemptsRemaining].SetActive(false); // (a spent nail is just hidden - the pool takes it back on close)
     }
 
     /// <summary>
@@ -976,7 +1110,7 @@ public class CaptureMinigameController : MonoBehaviour
     {
         if (!IsRunning) return;
 
-        StopAllCoroutines(); // cancel any pending EndSequence/CoolDown - mid-reveal it resolves with the result already rolled
+        StopAllCoroutines(); // cancel a pending EndSequence or head-start - mid-reveal it resolves with the result already rolled
         CloseMinigame(forceEnd: true);
     }
 }

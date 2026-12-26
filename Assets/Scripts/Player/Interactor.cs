@@ -22,7 +22,7 @@ public interface IInteractable
 public class Interactor : MonoBehaviour
 {
     public Transform interactionSource;
-    public float interactionRange = 2f;
+    public float interactionRange = 3f;
 
     private void OnDisable()
     {

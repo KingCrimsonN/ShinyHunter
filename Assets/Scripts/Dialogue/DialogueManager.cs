@@ -55,12 +55,14 @@ public class DialogueManager : MonoBehaviour, ISaveable
     public event Action OnDialogueStarted;
     /// <summary>Fired when a dialogue closes, for any reason.</summary>
     public event Action OnDialogueEnded;
-    /// <summary>Fired when a choice with a non-empty actionId is selected. Listen for this to trigger custom functionality (see DialogueActionRouter).</summary>
+    /// <summary>Fired when a choice with a non-empty actionId is selected and the conversation's own handler (the NPC - see StartDialogue) didn't take it. Listen for this for actions that work anywhere (see DialogueActionRouter).</summary>
     public event Action<string> OnChoiceAction;
 
     public bool IsActive { get; private set; }
 
     private DialogueData currentData;
+    /// <summary>Whoever started this conversation (usually the NPC) - gets first go at its choice actions.</summary>
+    private IDialogueActionHandler currentActions;
     private DialogueNodeData currentNode;
     private int currentLineIndex;
     private bool isTyping;
@@ -219,9 +221,10 @@ public class DialogueManager : MonoBehaviour, ISaveable
     /// Entry point - call from an IInteractable's Interact() (see NPCDialogueTrigger).
     /// If focusPoint is given, the player's camera smoothly turns to look at it
     /// (see FirstPersonController.FocusOn); leave it null for dialogues that
-    /// shouldn't move the camera.
+    /// shouldn't move the camera. actions (the NPC) gets first go at every choice
+    /// action of this conversation; what it doesn't handle goes to OnChoiceAction.
     /// </summary>
-    public void StartDialogue(DialogueData data, Vector3? focusPoint = null)
+    public void StartDialogue(DialogueData data, Vector3? focusPoint = null, IDialogueActionHandler actions = null)
     {
         if (data == null || IsActive) return;
 
@@ -236,6 +239,7 @@ public class DialogueManager : MonoBehaviour, ISaveable
         startedDialogues.Add(data);
 
         currentData = data;
+        currentActions = actions;
         IsActive = true;
 
         if (npcIcon != null)
@@ -345,6 +349,9 @@ public class DialogueManager : MonoBehaviour, ISaveable
 
     private void SelectChoice(DialogueChoice choice)
     {
+        // Kept before the state change: ending the conversation clears it, and the action still has to reach it.
+        var actions = currentActions;
+
         ClearChoiceButtons();
         awaitingChoice = false;
         choiceFrame = Time.frameCount;
@@ -359,7 +366,8 @@ public class DialogueManager : MonoBehaviour, ISaveable
         else
             EndDialogue();
 
-        if (!string.IsNullOrEmpty(choice.actionId))
+        // The NPC first (it can reach its scene's shop, station...), then the generic router.
+        if (!string.IsNullOrEmpty(choice.actionId) && (actions == null || !actions.HandleDialogueAction(choice.actionId)))
             OnChoiceAction?.Invoke(choice.actionId);
     }
 
@@ -373,6 +381,7 @@ public class DialogueManager : MonoBehaviour, ISaveable
 
         currentData = null;
         currentNode = null;
+        currentActions = null;
 
         OnDialogueEnded?.Invoke();
     }

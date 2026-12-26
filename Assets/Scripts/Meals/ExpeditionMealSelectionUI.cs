@@ -230,7 +230,8 @@ public class ExpeditionMealSelectionUI : MonoBehaviour
         {
             Close();
             var auntie = FindFirstObjectByType<Auntie>();
-            DialogueManager.Instance.StartDialogue(defaultMealRefusalDialogue, auntie != null ? auntie.HeadPoint : (Vector3?)null);
+            if (auntie != null) auntie.StartDialogue(defaultMealRefusalDialogue); // her head, and her own choice actions
+            else DialogueManager.Instance.StartDialogue(defaultMealRefusalDialogue);
             return;
         }
 

@@ -2015,3 +2015,20 @@ All dex art/colors live on the `CritterFrames` asset; the sprites were assigned 
   brightness/alpha and takes the doll's hue and saturation - multiplying the existing blue particles by a red doll would
   give black. Colour over lifetime is turned grey (brightness only) so the colour isn't applied twice. The barrier's own
   `sparklyColor` field is gone - the doll decides.
+
+## Dialogue choice actions on the NPC (the shopkeeper opens the shop)
+
+- Choice actions now go to whoever started the conversation first: `DialogueManager.StartDialogue(data, focus,
+  IDialogueActionHandler)`. `NPCDialogueTrigger` implements it with an inspector list (actionId -> UnityEvent), so
+  Virgil's "OpenShop" calls the `Shop` next to him. Only actions the NPC doesn't list reach `OnChoiceAction` /
+  `DialogueActionRouter`. Why: the router lives on the persistent Overlay, which holds no scene references (CLAUDE.md
+  #3), so it could never reach a scene's shop or station. The NPC is in the scene and can.
+- The handler is passed in rather than subscribed to an event: `SelectChoice` ends the conversation BEFORE firing the
+  action (so a popup's freeze wins over the dialogue's unfreeze), so an NPC listening only "while its conversation
+  runs" would already have stopped listening. The handler is kept in a local across the end.
+- `Auntie` and `Virgil` were copies of `NPCDialogueTrigger`; they are now empty subclasses of it, so the scene
+  components keep their fields (`dialogueData`, `lookTarget` - same names in the base class) and
+  `FindFirstObjectByType<Auntie>` (meal refusal, which now also starts through her) keeps working.
+- `Shop` is no longer an `IInteractable`: it sat on Virgil's object, and Interactor only uses the first
+  `IInteractable` it finds, so component order decided between the shop and the dialogue. `Open()` replaced the toggling
+  `Interact()`.

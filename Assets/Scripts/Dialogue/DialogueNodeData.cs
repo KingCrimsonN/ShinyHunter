@@ -32,7 +32,7 @@ public class DialogueChoice
 {
     public string label;
 
-    [Tooltip("Optional. Identifies custom functionality for this choice (e.g. \"OpenTransformStation\", \"ClaimMoney\") - dispatched via DialogueManager.OnChoiceAction. Leave blank if this choice should just progress or end the dialogue with no side effect.")]
+    [Tooltip("Optional. Identifies custom functionality for this choice (e.g. \"OpenShop\", \"GetTools\"). The NPC's own Actions list (NPCDialogueTrigger) gets it first, then DialogueActionRouter. A choice that opens a popup should end the conversation (no Next Node). Leave blank if this choice should just progress or end the dialogue with no side effect.")]
     public string actionId;
 
     [Tooltip("Optional. Custom condition for whether this choice is available to the player")]

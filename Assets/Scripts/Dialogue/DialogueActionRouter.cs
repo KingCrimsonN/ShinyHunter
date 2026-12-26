@@ -1,10 +1,11 @@
 using UnityEngine;
 
 /// <summary>
-/// Template for dispatching dialogue choice actionIds to actual scene
-/// functionality. Scene-specific (not persistent) - place one wherever a
-/// dialogue in that scene has choices with custom effects. Add a case per
-/// actionId string used in your DialogueChoice entries.
+/// Choice actions (DialogueChoice.actionId) that work anywhere, through the
+/// persistent managers (GetTools...). It lives on the persistent Overlay, so it
+/// holds no scene references: an action that needs a scene object (opening the
+/// shop) goes on the NPC instead - NPCDialogueTrigger's Actions list, which gets
+/// first go. Only what the NPC doesn't handle reaches this.
 /// </summary>
 public class DialogueActionRouter : MonoBehaviour
 {

@@ -78,9 +78,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CreatureAI
   data: {fileID: 11400000, guid: 0fc666e8433147a4e91a75fe6e9f3205, type: 2}
-  legendaryChance: 0.117
-  rareChance: 0.238
-  uncommonChance: 0.431
+  legendaryChance: 0.0005
+  rareChance: 0.005
+  uncommonChance: 0.05
   stunParticles: {fileID: 7043656536012274057}
   captureParticles: {fileID: 6210752393015673670}
   hitParticles: {fileID: 1883296549405982, guid: 6de3fe66397ed3e4bae7489382e0a699, type: 3}
@@ -10292,6 +10292,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7730468314467899972, guid: 8bd7b4782a0ce744fa1c069431df2e6c, type: 3}
+      propertyPath: 'spawnSounds.Array.data[1]'
+      value: 
+      objectReference: {fileID: 8300000, guid: cbd028e4e47f09e45a97e90c46433256, type: 3}
+    - target: {fileID: 7730468314467899972, guid: 8bd7b4782a0ce744fa1c069431df2e6c, type: 3}
+      propertyPath: 'spawnSounds.Array.data[2]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 34b5f1db36899e44db82e08a68e5f150, type: 3}
+    - target: {fileID: 7730468314467899972, guid: 8bd7b4782a0ce744fa1c069431df2e6c, type: 3}
+      propertyPath: 'spawnSounds.Array.data[3]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 52e7d1cf6ea0e2f4fb29db430ff43d8b, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

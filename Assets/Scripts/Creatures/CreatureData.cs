@@ -133,6 +133,9 @@ public class CreatureData : ScriptableObject
     [Tooltip("Played when it attacks")]
     public AudioClip[] attackSounds;
 
+    [Tooltip("Played when player notices it")]
+    public AudioClip[] spottedSounds;
+
     [Tooltip("Played when it is stunned.")]
     public AudioClip[] stunSounds;
     [Range(0f, 1f)] public float soundVolume = 1f;

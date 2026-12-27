@@ -299,8 +299,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 21300000, guid: 189a12a37892d4f4cb9723086afb1b71, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1338,25 +1338,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f42456b07dd67144bbf7a9269b9f3962, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CaptureMinigameController
-  playerMovement: {fileID: 0}
-  playerCapture: {fileID: 0}
   toolEquip: {fileID: 0}
   config: {fileID: 11400000, guid: 8b01a8b256d458a49a91217c6e4e5aca, type: 2}
   attemptPrefab: {fileID: 3359417381186425981, guid: 3754b42e83d295746b7d5d72567f0715, type: 3}
-  attemptIcons: []
   attemptsParent: {fileID: 8529097801266236488}
   popupRoot: {fileID: 2730997763665737299}
   centerIcon: {fileID: 4728166484779053006}
   defaultCenterIcon: {fileID: 21300000, guid: 4d2a28fd64289274183f7868fe54da3c, type: 3}
   timerSlider: {fileID: 1902916534017689939}
-  attemptsText: {fileID: 0}
+  hideWorldUpToQualityLevel: 0
   needleTransform: {fileID: 4623730487452785269}
+  needleBody: {fileID: 0}
   needleAnimator: {fileID: 7762697514917388052}
   hitAreaParent: {fileID: 2206653275008920142}
   hitAreaPrefab: {fileID: 7170442554943914445, guid: 3176637f823d4824ba576383d494dacd, type: 3}
   needleHitMark: {fileID: 1004686349266206155, guid: 07ed753642b0d404cab05dd138a6f8a0, type: 3}
   needleMarkRadius: 100
   markOnMissToo: 1
+  stabDistance: 226.55
+  stabInDuration: 0.035
+  stabOutDuration: 0.09
   defaultHitAreaCount: 3
   defaultHitAreaWidthDegrees: 33
   defaultNeedleSpeed: 180

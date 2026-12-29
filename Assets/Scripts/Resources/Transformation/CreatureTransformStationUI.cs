@@ -98,6 +98,7 @@ public class CreatureTransformStationUI : MonoBehaviour
         InventoryManager.Instance.OnInventoryChanged += RefreshGrids;
         CritterInventoryView.Changed += RefreshGrids;
         RefreshGrids();
+        TutorialManager.TryShow(TutorialTopic.Processing);
     }
 
     /// <summary>Escape closes the top-most layer first: the result pop-up, then the ingredient pop-up, and only then the table itself.</summary>
@@ -158,7 +159,7 @@ public class CreatureTransformStationUI : MonoBehaviour
     public void MoveToSelection(CritterStack stack, int amount)
     {
         int moved = 0;
-        foreach (var critter in Ordered(stack, doubleYieldFirst: true))
+        foreach (var critter in stack.Ordered(doubleYieldFirst: true))
         {
             if (moved >= amount) break;
             if (staged.Contains(critter) || !IsHeld(critter)) continue;
@@ -174,7 +175,7 @@ public class CreatureTransformStationUI : MonoBehaviour
     public void MoveFromSelection(CritterStack stack, int amount)
     {
         int moved = 0;
-        foreach (var critter in Ordered(stack, doubleYieldFirst: false))
+        foreach (var critter in stack.Ordered(doubleYieldFirst: false))
         {
             if (moved >= amount) break;
             if (staged.Remove(critter)) moved++;
@@ -200,15 +201,6 @@ public class CreatureTransformStationUI : MonoBehaviour
 
         staged.Clear();
         NotifyChanged();
-    }
-
-    /// <summary>The stack's critters with double-yield ones first (or last), otherwise in their existing order.</summary>
-    private static IEnumerable<CapturedCritter> Ordered(CritterStack stack, bool doubleYieldFirst)
-    {
-        foreach (var critter in stack.Critters)
-            if (critter.doubleYield == doubleYieldFirst) yield return critter;
-        foreach (var critter in stack.Critters)
-            if (critter.doubleYield != doubleYieldFirst) yield return critter;
     }
 
     private static bool IsHeld(CapturedCritter critter)

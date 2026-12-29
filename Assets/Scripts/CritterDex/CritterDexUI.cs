@@ -150,9 +150,10 @@ public class CritterDexUI : MonoBehaviour
         }
     }
 
-    private void OnPreviousInput(InputAction.CallbackContext _) => PreviousPage();
-    private void OnNextInput(InputAction.CallbackContext _) => NextPage();
-    private void OnIndexInput(InputAction.CallbackContext _) => GoToIndex();
+    // The same keys turn a tutorial's pages while one is on top of the dex.
+    private void OnPreviousInput(InputAction.CallbackContext _) { if (!TutorialManager.IsOpen) PreviousPage(); }
+    private void OnNextInput(InputAction.CallbackContext _) { if (!TutorialManager.IsOpen) NextPage(); }
+    private void OnIndexInput(InputAction.CallbackContext _) { if (!TutorialManager.IsOpen) GoToIndex(); }
 
     private void OnEnable()
     {

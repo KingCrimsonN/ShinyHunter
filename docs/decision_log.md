@@ -2077,3 +2077,38 @@ All dex art/colors live on the `CritterFrames` asset; the sprites were assigned 
   after) - first use of its shaders/effects. Pooling and prewarming made it a little smaller, not gone. Measured in the
   Editor; a built player precompiles shaders, so it may be smaller there. If it shows in builds, warm the effects'
   shaders up at load (a ShaderVariantCollection, or drawing each effect once off-screen).
+
+## Capture wheel: every barrier moves, scent sets the pace, the last nail stays in the doll
+
+- `barriersMovePerRarity` is gone: a speed of 0 already means "still".
+- Barrier speed = rarity x tool x scent. Scent = favorite minus hated (`GetScentAffinity`, 0-1 each), taking the
+  multiplier from 1 to `favoriteScentSpeedMultiplier` (2) or `hatedScentSpeedMultiplier` (0.5). Linear, so half-strength
+  favorite is x1.5. The hated end isn't 0: every barrier is supposed to move. So a favorite-scent meal attracts a
+  critter but makes it harder to capture.
+- The last nail's stab ends inside the doll: the needle is hidden there (its mark stays) instead of coming back.
+
+## Family dolls' quirks
+
+- Always active with that doll, whatever the critter. Only a doll used on its own family has a sparkly barrier, so on
+  another family Cold and Warm go on until the end. `endsWithSparklyBarrier` is per asset.
+- Teleport fades the barriers out first and moves them at the END of the fade: they can be hit where they were
+  meanwhile, so a well-timed press isn't lost to a jump. New places also avoid the current ones, so a barrier that finds
+  no room can stay put without overlapping.
+- Opacity goes through a CanvasGroup (added in code) since the arcs' colours have tweens of their own (sparkle pulse).
+- The barrier art is dark gold and UI colours multiply, so an ice colour came out brown. While tinted, a barrier uses
+  light grey copies of its sprites (`ring_light`, `edge_light`).
+
+## Selling
+
+- Buying and selling share the list, the button and the quantity panel (`ShopOffer` hides what kind of thing it is).
+- The last tool can't be sold: Auntie gives free dolls to a player with none, so it would be endless money.
+- Tools sell for a share of the CATALOG's price rather than a price of their own, so the two can't drift into a profit.
+- Critters are always grouped here, whatever the inventory's view setting, and plain ones go before double-yield ones.
+
+## Tutorials
+
+- Triggered from code where each part opens, not by scene components: every scene that has the part gets it.
+- Time is stopped with `timeScale` 0 and the PREVIOUS value restored, since the tablet has already stopped it.
+- "Seen" is set when it opens. Topics are saved by name, so the enum can be reordered.
+- `UIManager.SetTabletOpen` doesn't trigger it: a shortcut key opens the tablet on its last page before switching, which
+  would have shown the inventory's tutorial for the CritterDex key.

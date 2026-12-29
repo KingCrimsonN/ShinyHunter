@@ -29,6 +29,15 @@ public class CritterStack
 
     private readonly List<CapturedCritter> critters;
 
+    /// <summary>The critters with double-yield ones first (or last), otherwise in their existing order - for taking only some of a group.</summary>
+    public IEnumerable<CapturedCritter> Ordered(bool doubleYieldFirst)
+    {
+        foreach (var critter in critters)
+            if (critter.doubleYield == doubleYieldFirst) yield return critter;
+        foreach (var critter in critters)
+            if (critter.doubleYield != doubleYieldFirst) yield return critter;
+    }
+
     private CritterStack(CreatureData species, CreatureData.Rarity rarity, List<CapturedCritter> critters, bool isGroup)
     {
         Species = species;

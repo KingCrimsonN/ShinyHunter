@@ -21,12 +21,14 @@ using UnityEngine.Pool;
 /// Every run is configured from three independent sources (see BeginCapture
 /// and decision log):
 ///   - The EQUIPPED TOOL (ToolData): time limit, attempt count, barrier
-///     orbit-speed multiplier, extra-ingredient chance, family capture bonus.
+///     orbit-speed multiplier, extra-ingredient chance, family capture bonus,
+///     and its quirk (DollQuirk, run by DollQuirkRunner).
 ///   - The CREATURE'S RARITY (CaptureMinigameConfig): barrier count/width,
-///     and whether/how fast barriers orbit the wheel (Shiny/Radiant only).
+///     and how fast barriers orbit the wheel.
 ///   - The ACTIVE MEAL (ExpeditionMealManager): Capture Power's time bonus
 ///     and hit-power bonus (the latter applied by PlayerCapture, not here),
-///     both family-scoped like every other modifier.
+///     both family-scoped like every other modifier - and its smell, which
+///     speeds the barriers up or slows them down (favorite / hated scent).
 ///
 /// Freezes player movement/capture input for the duration (camera stays
 /// static - see class docs on the project's rendering approach for why this
@@ -85,6 +87,12 @@ public class CaptureMinigameController : MonoBehaviour
     [SerializeField, Min(0f)] private float stabInDuration = 0.035f;
     [Tooltip("Seconds to come back.")]
     [SerializeField, Min(0f)] private float stabOutDuration = 0.09f;
+
+    [Header("Needle held by the doll (the Plant doll's quirk)")]
+    [Tooltip("Optional: shown while the needle is held, e.g. an image of vines. Put it under the Needle (so it turns with it), inactive.")]
+    [SerializeField] private GameObject needleGrabEffect;
+    [Tooltip("How far the needle shakes when it is caught (degrees).")]
+    [SerializeField, Min(0f)] private float needleGrabShake = 6f;
 
     [Header("Default Settings (fallbacks - see Balance Config / ToolData for the real per-run values)")]
     [Tooltip("Fallback barrier count/attempt count, used only if config or the equipped tool is unassigned.")]
@@ -210,6 +218,9 @@ public class CaptureMinigameController : MonoBehaviour
     private Color dollBaseColor = Color.white;
     private Vector3 needleBaseScale = Vector3.one;
     private Vector2 needleRestPosition;
+    private Quaternion needleRestRotation = Quaternion.identity;
+    private Graphic needleGraphic;
+    private Color needleBaseColor = Color.white;
     private bool worldHidden;
 
     // ---------------- Pools: everything the wheel spawns is reused across presses and runs, never destroyed mid-wheel ----------------
@@ -230,9 +241,12 @@ public class CaptureMinigameController : MonoBehaviour
     private float timeLimitForThisRun;
     private int attemptsAtStart;
 
-    // ---------------- Moving barriers (Shiny/Radiant only - see CaptureMinigameConfig.barriersMovePerRarity) ----------------
+    /// <summary>What this run's doll does to the wheel now and then (ToolData.quirk).</summary>
+    private DollQuirkRunner quirk;
 
-    private bool barriersMoving;
+    // ---------------- Moving barriers ----------------
+
+    /// <summary>Degrees/second: rarity x tool x scent.</summary>
     private float barrierOrbitSpeed;
     private float barrierOrbitDirection;
     private float barrierOrbitOffset;
@@ -263,7 +277,15 @@ public class CaptureMinigameController : MonoBehaviour
             if (needleBody == null) needleBody = needleAnimator.transform as RectTransform;
             needleAnimator.enabled = false;
         }
-        if (needleBody != null) needleRestPosition = needleBody.anchoredPosition;
+        if (needleBody != null)
+        {
+            needleRestPosition = needleBody.anchoredPosition;
+            needleRestRotation = needleBody.localRotation;
+            needleGraphic = needleBody.GetComponent<Graphic>();
+            if (needleGraphic != null) needleBaseColor = needleGraphic.color;
+        }
+        if (needleGrabEffect != null) needleGrabEffect.SetActive(false);
+        quirk = new DollQuirkRunner(activeHitAreas, TeleportBarriers, SetNeedleGrabbed);
 
         CreatePools();
     }
@@ -278,7 +300,9 @@ public class CaptureMinigameController : MonoBehaviour
     {
         ReleaseExpiredFx();
         if (!IsRunning || autoBreaking || revealing) return;
+        if (TutorialManager.IsOpen) return; // time is stopped, but its clicks must not use up nails
 
+        if (!ending) quirk.Tick(Time.deltaTime);
         TickNeedle();
         TickBarrierOrbit();
         TickTimer();
@@ -292,6 +316,7 @@ public class CaptureMinigameController : MonoBehaviour
             if (!ending)
             {
                 ending = true;
+                quirk.Stop();
                 StartCoroutine(EndSequence(0.5f)); // short delay so player sees the last hit/miss feedback, then the result reveal
             }
 
@@ -332,8 +357,8 @@ public class CaptureMinigameController : MonoBehaviour
     /// Configures the whole run from three sources (see class docs and
     /// decision log): the equipped tool (time limit, attempt count, barrier
     /// speed multiplier, family capture bonus), the creature's rarity
-    /// (barrier count/size, whether/how fast they move - CaptureMinigameConfig),
-    /// and the active meal (Capture Power's time bonus, family-scoped).
+    /// (barrier count/size, how fast they move - CaptureMinigameConfig),
+    /// and the active meal (Capture Power's time bonus, family-scoped, and its smell).
     /// </summary>
     /// <returns>True if the minigame started. False if it didn't (already running, or the creature is gone / no longer stunned) - callers must not consume anything for a capture that never began.</returns>
     public bool BeginCapture(ICapturable creature)
@@ -368,9 +393,8 @@ public class CaptureMinigameController : MonoBehaviour
         hitAreaCount = config != null ? config.GetBarrierCount(rarity) : defaultHitAreaCount;
         hitAreaWidthDegrees = config != null ? config.GetBarrierWidthDegrees(rarity) : defaultHitAreaWidthDegrees;
 
-        barriersMoving = config != null && config.GetBarriersMove(rarity);
         float toolSpeedMultiplier = equippedToolForThisRun != null ? equippedToolForThisRun.barrierSpeedMultiplier : 1f;
-        barrierOrbitSpeed = (config != null ? config.GetBarrierOrbitSpeed(rarity) : 0f) * toolSpeedMultiplier;
+        barrierOrbitSpeed = (config != null ? config.GetBarrierOrbitSpeed(rarity) : 0f) * toolSpeedMultiplier * ScentSpeedMultiplier();
         barrierOrbitDirection = UnityEngine.Random.value < 0.5f ? 1f : -1f; // not always clockwise
         barrierOrbitOffset = 0f;
 
@@ -402,7 +426,18 @@ public class CaptureMinigameController : MonoBehaviour
         ClearNeedleMarks(); // defensive - a previous session should have already cleared these in EndMinigame
         UpdateTimerUI();
         UpdateAttemptsUI();
+        quirk.Start(equippedToolForThisRun != null ? equippedToolForThisRun.quirk : null);
+        TutorialManager.TryShow(TutorialTopic.Capturing);
         return true;
+    }
+
+    /// <summary>The meal's smell on the barriers' speed: faster for the critter's favorite scent, slower for its hated one.</summary>
+    private float ScentSpeedMultiplier()
+    {
+        var meals = ExpeditionMealManager.Instance;
+        if (config == null || meals == null || creatureData == null) return 1f;
+        creatureData.GetScentAffinity(meals.GetScents(), meals.ScentMax, out float loved, out float hated);
+        return config.GetScentSpeedMultiplier(loved, hated);
     }
 
     /// <summary>
@@ -562,7 +597,7 @@ public class CaptureMinigameController : MonoBehaviour
 
     private void TickNeedle()
     {
-        needleStep = needleSpeed * Time.deltaTime;
+        needleStep = needleSpeed * quirk.NeedleMultiplier * Time.deltaTime;
         needleAngle = (needleAngle + needleStep) % 360f;
 
         if (needleTransform != null)
@@ -580,14 +615,12 @@ public class CaptureMinigameController : MonoBehaviour
     /// as one rigid ring - their relative spacing never changes, so they can
     /// never drift into overlapping each other regardless of how long the
     /// wheel runs. Already-hit barriers stop moving where they were hit, as
-    /// a visual "broken" marker of progress. No-op for rarities where
-    /// CaptureMinigameConfig.barriersMovePerRarity is false (barrierOrbitSpeed is 0).
+    /// a visual "broken" marker of progress.
     /// </summary>
     private void TickBarrierOrbit()
     {
-        if (!barriersMoving || barrierOrbitSpeed <= 0f) { orbitStep = 0f; return; }
-
-        orbitStep = barrierOrbitDirection * barrierOrbitSpeed * Time.deltaTime;
+        orbitStep = barrierOrbitDirection * barrierOrbitSpeed * quirk.OrbitMultiplier * Time.deltaTime;
+        if (orbitStep == 0f) return;
         barrierOrbitOffset += orbitStep;
 
         foreach (var area in activeHitAreas)
@@ -606,7 +639,7 @@ public class CaptureMinigameController : MonoBehaviour
     {
         if (Time.time < cooldownUntil || ending || attemptsRemaining <= 0) return; // no nails left = no hit, whatever is still on screen
         attemptsRemaining--;
-        PlayStab();
+        PlayStab(lastNail: attemptsRemaining <= 0);
 
         float markAngle = needleAngle;
         bool hitSomething = false;
@@ -627,6 +660,7 @@ public class CaptureMinigameController : MonoBehaviour
                 {
                     area.PlayBreakFocus(); // the extra pop says "this one counted double"
                     SpawnBreakParticles(area, sparklyBreakParticlesPrefab, ActivationColor);
+                    quirk.OnSparklyBroken();
                 }
                 hitSomething = true;
                 break;
@@ -755,6 +789,7 @@ public class CaptureMinigameController : MonoBehaviour
         ending = false;
         autoBreaking = false; // a ForceEndMinigame mid head-start stops the routine
         revealing = false;
+        quirk.Stop();
         HideVignetteNow();
         ResetRevealVisuals();
 
@@ -825,6 +860,7 @@ public class CaptureMinigameController : MonoBehaviour
             needleTransform.localScale = needleBaseScale;
         }
         ResetNeedle();
+        SetNeedleVisible(true); // the last nail takes it away (PlayStab)
         // (needle marks are destroyed on close - ClearNeedleMarks - so they need no reset)
         if (centerIcon != null)
         {
@@ -837,24 +873,73 @@ public class CaptureMinigameController : MonoBehaviour
     }
 
     /// <summary>The needle body stabs toward the doll and back (it used to be an Animator - see Awake).</summary>
-    private void PlayStab()
+    /// <param name="lastNail">It stays in the doll (its mark): there is no nail left to go on spinning.</param>
+    private void PlayStab(bool lastNail)
     {
-        if (needleBody == null) return;
-        needleBody.DOKill(complete: false);
-        needleBody.anchoredPosition = needleRestPosition;
-        DOTween.Sequence()
-            .Append(needleBody.DOAnchorPos(needleRestPosition + Vector2.down * stabDistance, stabInDuration).SetEase(Ease.OutQuad))
-            .Append(needleBody.DOAnchorPos(needleRestPosition, stabOutDuration).SetEase(Ease.InOutSine))
-            .SetTarget(needleBody)
-            .SetLink(needleBody.gameObject);
+        if (needleBody == null)
+        {
+            if (lastNail) SetNeedleVisible(false);
+            return;
+        }
+
+        ResetNeedle();
+        var stab = DOTween.Sequence()
+            .Append(needleBody.DOAnchorPos(needleRestPosition + Vector2.down * stabDistance, stabInDuration).SetEase(Ease.OutQuad));
+        if (lastNail) stab.AppendCallback(() => SetNeedleVisible(false));
+        else stab.Append(needleBody.DOAnchorPos(needleRestPosition, stabOutDuration).SetEase(Ease.InOutSine));
+        stab.SetTarget(needleBody).SetLink(needleBody.gameObject);
     }
 
-    /// <summary>Cuts a stab short and puts the needle body back at rest.</summary>
+    /// <summary>Cuts a stab (or the shake of being held) short and puts the needle body back at rest.</summary>
     private void ResetNeedle()
     {
         if (needleBody == null) return;
         needleBody.DOKill(complete: false);
         needleBody.anchoredPosition = needleRestPosition;
+        needleBody.localRotation = needleRestRotation;
+    }
+
+    private void SetNeedleVisible(bool visible)
+    {
+        var needle = needleBody != null ? needleBody : needleTransform;
+        if (needle != null) needle.gameObject.SetActive(visible);
+    }
+
+    /// <summary>The doll holds the needle (DollQuirk.Kind.GrabNeedle), or lets go of it (null). Its speed is TickNeedle's job.</summary>
+    private void SetNeedleGrabbed(DollQuirk by)
+    {
+        if (needleGrabEffect != null) needleGrabEffect.SetActive(by != null);
+
+        if (needleGraphic != null)
+        {
+            needleGraphic.DOKill();
+            if (by != null) needleGraphic.DOColor(by.color, by.transition).SetLink(needleGraphic.gameObject);
+            else needleGraphic.color = needleBaseColor;
+        }
+
+        if (by != null && needleBody != null && needleGrabShake > 0f)
+        {
+            ResetNeedle();
+            needleBody.DOPunchRotation(Vector3.forward * needleGrabShake, by.duration, 12, 0.5f).SetLink(needleBody.gameObject);
+        }
+    }
+
+    /// <summary>
+    /// Every whole barrier jumps to a random free place (DollQuirk.Kind.TeleportBarriers). New places also keep clear
+    /// of where the barriers are now, so one that finds no room can safely stay where it is.
+    /// </summary>
+    private void TeleportBarriers()
+    {
+        var taken = new List<float>();
+        foreach (var area in activeHitAreas)
+            if (!area.IsHit) taken.Add(area.StartAngle);
+
+        foreach (var area in activeHitAreas)
+        {
+            if (area.IsHit || !TryFindFreeStart(taken, out float start)) continue;
+            area.MoveTo(start, barrierOrbitOffset);
+            taken.Add(start);
+        }
     }
 
     /// <summary>Break particles at the barrier's middle, on the barrier ring.</summary>
@@ -1030,24 +1115,10 @@ public class CaptureMinigameController : MonoBehaviour
         if (hitAreaPool == null) return;
 
         var usedStarts = new List<float>();
-        const int maxAttemptsPerArea = 50;
 
         for (int i = 0; i < hitAreaCount; i++)
         {
-            float start = 0f;
-            bool placed = false;
-
-            for (int attempt = 0; attempt < maxAttemptsPerArea; attempt++)
-            {
-                start = UnityEngine.Random.Range(0f, 360f);
-                if (IsFarEnoughFromExisting(start, usedStarts))
-                {
-                    placed = true;
-                    break;
-                }
-            }
-
-            if (!placed)
+            if (!TryFindFreeStart(usedStarts, out float start))
             {
                 // Random placement kept colliding (can happen with a lot of wide
                 // areas) - fall back to even spacing so we never soft-lock.
@@ -1060,6 +1131,19 @@ public class CaptureMinigameController : MonoBehaviour
             areaUI.SetArc(start, hitAreaWidthDegrees); // resets everything a previous run left on a reused arc
             activeHitAreas.Add(areaUI);
         }
+    }
+
+    /// <summary>A random start angle where a barrier doesn't touch the ones at these start angles. False if none turned up.</summary>
+    private bool TryFindFreeStart(List<float> existingStarts, out float start)
+    {
+        const int maxTries = 50;
+        for (int i = 0; i < maxTries; i++)
+        {
+            start = UnityEngine.Random.Range(0f, 360f);
+            if (IsFarEnoughFromExisting(start, existingStarts)) return true;
+        }
+        start = 0f;
+        return false;
     }
 
     private bool IsFarEnoughFromExisting(float candidateStart, List<float> existingStarts)

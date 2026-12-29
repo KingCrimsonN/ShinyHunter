@@ -38,13 +38,21 @@ public class CaptureHitAreaUI : MonoBehaviour
     [Tooltip("Optional child shown while the barrier is sparkly (e.g. looping UI particles or a glint), recoloured to the doll's colour. Set it up like the edge caps: pivot at the wheel centre, visuals straight up at the ring radius - it is turned to the arc's middle.")]
     [SerializeField] private RectTransform sparkleEffect;
 
+    [Header("Tinted (a doll's quirk: frozen, rushing...)")]
+    [Tooltip("Light grey versions of the arc and edge sprites, shown while a quirk colours the barrier: a colour multiplies the sprite, so it only shows properly on a light one. Empty = the normal sprites are tinted.")]
+    [SerializeField] private Sprite tintableSprite;
+    [SerializeField] private Sprite tintableEdgeSprite;
+
     private Image startEdgeImage;
     private Image endEdgeImage;
+    private Sprite arcSprite;
     private Sprite startEdgeSprite;
     private Sprite endEdgeSprite;
 
     private Image image;
     private RectTransform rect;
+    /// <summary>Fades the whole barrier (arc, caps, sparkle) without touching their colours, which have tweens of their own.</summary>
+    private CanvasGroup group;
 
     public float StartAngle { get; private set; }
     /// <summary>The angle this arc was originally placed at (SpawnHitAreas' non-overlapping roll) - moving barriers add the current orbit offset ON TOP of this each frame, rather than accumulating onto StartAngle directly, so there's no compounding drift and relative spacing between barriers never changes. See CaptureMinigameController.TickBarrierOrbit.</summary>
@@ -60,6 +68,7 @@ public class CaptureHitAreaUI : MonoBehaviour
     {
         image = GetComponent<Image>();
         rect = GetComponent<RectTransform>();
+        if (!TryGetComponent(out group)) group = gameObject.AddComponent<CanvasGroup>();
 
         image.type = Image.Type.Filled;
         image.fillMethod = Image.FillMethod.Radial360;
@@ -68,29 +77,25 @@ public class CaptureHitAreaUI : MonoBehaviour
 
         if (startEdge != null) startEdgeImage = startEdge.GetComponent<Image>();
         if (endEdge != null) endEdgeImage = endEdge.GetComponent<Image>();
-        // Kept so a reused arc (the controller pools them) can take off the broken caps MarkHit put on.
+        // Kept so a reused arc (the controller pools them) can take off the broken caps MarkHit put on, and any arc a tint's.
+        arcSprite = image.sprite;
         if (startEdgeImage != null) startEdgeSprite = startEdgeImage.sprite;
         if (endEdgeImage != null) endEdgeSprite = endEdgeImage.sprite;
         if (sparkleEffect != null) sparkleEffect.gameObject.SetActive(false);
     }
 
-    /// <summary>Places and sizes this arc on the wheel. Resets everything - hit, sparkle, tweens - as arcs are reused.</summary>
+    /// <summary>Places and sizes this arc on the wheel. Resets everything - hit, sparkle, opacity, tweens - as arcs are reused.</summary>
     public void SetArc(float startAngle, float widthDegrees)
     {
         StartAngle = startAngle;
         BaseStartAngle = startAngle;
         WidthDegrees = widthDegrees;
         IsHit = false;
-        StopSparkle();
         IsSparkly = false;
+        ClearLook();
 
         rect.DOKill();
         rect.localScale = Vector3.one;
-        image.DOKill();
-        startEdgeImage?.DOKill();
-        endEdgeImage?.DOKill();
-        if (startEdgeImage != null) startEdgeImage.sprite = startEdgeSprite;
-        if (endEdgeImage != null) endEdgeImage.sprite = endEdgeSprite;
 
         // Negated because Unity's positive Z rotation is counter-clockwise,
         // while our angle convention is clockwise-from-top. Flip both signs
@@ -141,8 +146,7 @@ public class CaptureHitAreaUI : MonoBehaviour
 
     /// <summary>
     /// Moves this arc to a new absolute start angle - used by moving
-    /// barriers (rarities where CaptureMinigameConfig.barriersMovePerRarity
-    /// is true). Purely visual/positional - does NOT touch hit state or color,
+    /// barriers (CaptureMinigameController.TickBarrierOrbit). Purely visual/positional - does NOT touch hit state or color,
     /// unlike SetArc. (The edge caps are children, so they turn with it.)
     /// </summary>
     public void UpdateAngle(float newStartAngle)
@@ -202,19 +206,59 @@ public class CaptureHitAreaUI : MonoBehaviour
         }
     }
 
-    private void StopSparkle()
+    /// <summary>Jumps to another place on the wheel. The orbit goes on from there.</summary>
+    /// <param name="orbitOffset">How far the barriers have orbited so far.</param>
+    public void MoveTo(float startAngle, float orbitOffset)
     {
-        if (!IsSparkly) return;
+        BaseStartAngle = startAngle - orbitOffset;
+        UpdateAngle(startAngle);
+    }
+
+    /// <summary>Colours a whole barrier (a doll's quirk); null = its normal colour again. A sparkly one keeps its pulse.</summary>
+    public void SetTint(Color? tint, float duration)
+    {
+        if (IsHit || IsSparkly) return;
+        Color target = tint ?? unhitColor;
+        bool tinted = tint.HasValue;
+        TintPart(image, tinted && tintableSprite != null ? tintableSprite : arcSprite, target, duration);
+        TintPart(startEdgeImage, tinted && tintableEdgeSprite != null ? tintableEdgeSprite : startEdgeSprite, target, duration);
+        TintPart(endEdgeImage, tinted && tintableEdgeSprite != null ? tintableEdgeSprite : endEdgeSprite, target, duration);
+    }
+
+    private void TintPart(Image part, Sprite sprite, Color target, float duration)
+    {
+        if (part == null) return;
+        part.sprite = sprite;
+        part.DOKill();
+        part.DOColor(target, duration).SetLink(gameObject);
+    }
+
+    /// <summary>Fades a whole barrier (a doll's quirk), sparkly or not. 1 = fully visible.</summary>
+    public void SetOpacity(float opacity, float duration)
+    {
+        if (IsHit) return;
+        group.DOKill();
+        group.DOFade(opacity, duration).SetLink(gameObject);
+    }
+
+    /// <summary>Ends whatever plays on the barrier's look (the sparkle, a tint, a fade) and puts its own sprites back.</summary>
+    private void ClearLook()
+    {
         image.DOKill();
         startEdgeImage?.DOKill();
         endEdgeImage?.DOKill();
+        image.sprite = arcSprite;
+        if (startEdgeImage != null) startEdgeImage.sprite = startEdgeSprite;
+        if (endEdgeImage != null) endEdgeImage.sprite = endEdgeSprite;
+        group.DOKill();
+        group.alpha = 1f;
         if (sparkleEffect != null) sparkleEffect.gameObject.SetActive(false);
     }
 
     public void MarkHit()
     {
         IsHit = true;
-        StopSparkle(); // its pulse would paint over the hit colour
+        ClearLook(); // a sparkle or a quirk's tint would paint over the hit colour
         image.color = hitColor;
 
         foreach (var edge in new[] { startEdgeImage, endEdgeImage })

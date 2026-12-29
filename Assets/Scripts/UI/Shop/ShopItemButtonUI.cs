@@ -4,34 +4,36 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
-/// <summary>One grid cell in the shop: icon, name, price per unit, how many the player already owns. Click opens the purchase panel and stays highlighted while it's open; hover shows a separate highlight.</summary>
+/// <summary>One grid cell in a shop screen: icon, name, price per unit, how many the player has. Click opens the quantity panel and stays highlighted while it's open; hover shows a separate highlight.</summary>
 public class ShopItemButtonUI : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private Image icon;
     [SerializeField] private TMP_Text nameText;
+    [Tooltip("Optional: the rarity of a critter or ingredient (empty for tools).")]
+    [SerializeField] private TMP_Text rarityText;
     [SerializeField] private TMP_Text priceText;
     [SerializeField] private GameObject hoverHighlight;
     [SerializeField] private TMP_Text onHandText;
-    [Tooltip("Stays active while this item's purchase panel is open - separate from hoverHighlight, which is only active while the cursor is directly over the button.")]
+    [Tooltip("Stays active while this item's quantity panel is open - separate from hoverHighlight, which is only active while the cursor is directly over the button.")]
     [SerializeField] private GameObject selectedHighlight;
 
-    private ShopItemEntry entry;
-    private Action<ShopItemEntry> onClicked;
+    private Action<ShopItemButtonUI> onClicked;
 
-    public ShopItemEntry Entry => entry;
+    public ShopOffer Offer { get; private set; }
 
-    public void Set(ShopItemEntry entry, int ownedCount, Action<ShopItemEntry> onClicked)
+    public void Set(ShopOffer offer, Action<ShopItemButtonUI> onClicked)
     {
-        this.entry = entry;
+        Offer = offer;
         this.onClicked = onClicked;
 
-        if (icon != null) icon.sprite = entry.item.icon;
-        if (nameText != null) nameText.text = entry.item.DisplayName;
-        if (priceText != null) priceText.text = entry.pricePerUnit.ToString("N0");
-        if (onHandText != null) onHandText.text = ownedCount > 0 ? $"{ownedCount}" : string.Empty;
+        if (icon != null) icon.sprite = offer.icon;
+        if (nameText != null) nameText.text = offer.name;
+        if (rarityText != null) rarityText.text = offer.rarity ?? string.Empty;
+        if (priceText != null) priceText.text = offer.unitPrice.ToString("N0");
+        if (onHandText != null) onHandText.text = offer.owned > 0 ? offer.owned.ToString() : string.Empty;
 
         if (hoverHighlight != null) hoverHighlight.SetActive(false);
-        if (selectedHighlight != null) selectedHighlight.SetActive(false); // ShopCatalogUI re-applies this right after Set() if this entry is the one currently open
+        SetSelected(false); // ShopGridUI re-applies this right after Set() if this item's panel is open
     }
 
     public void SetSelected(bool selected)
@@ -41,7 +43,7 @@ public class ShopItemButtonUI : MonoBehaviour, IPointerClickHandler, IPointerEnt
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        onClicked?.Invoke(entry);
+        onClicked?.Invoke(this);
     }
 
     public void OnPointerEnter(PointerEventData eventData)

@@ -29,6 +29,7 @@ decision log).
 - `World/` — world-grid travel: `SceneExit`, `ScenePlayerSpawns`, `PlayerSpawnPoint`
 - `Settings/` — player settings: static `GameSettings` (PlayerPrefs), `GameSettingsConfig` (Resources), `SettingsMenuUI` panel
 - `Save/` — save slots (Easy Save 3): `ISaveable` sections, persistent `SaveManager`, static `SaveSystem` (slot files, menu hand-off), `SaveAssetDatabase` (asset IDs), slot-menu UI
+- `Tutorials/` — first-time tutorial screens: `TutorialManager.TryShow(topic)` from whatever opens that part of the game; input read behind one must check `TutorialManager.IsOpen`
 - `Localization/` — Unity Localization package glue: `TextLinks`, `GameTexts` (texts used by code), and the Editor tools that fill and link the tables in `Assets/Localization`
 - `CaptureMinigame/`, `CreatureTransform/`, `Dialogue/`, `Shop/`, `Meals/`,
   `RunSummary/`, `CritterDex/`, `UI/` — feature systems, each roughly

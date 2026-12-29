@@ -132,6 +132,29 @@ public class ToolInventoryManager : MonoBehaviour, ISaveable
         RaiseInventoryChanged();
     }
 
+    /// <summary>
+    /// Removes up to `amount` of a tool from wherever it is, last slots first - so the equippable ones (the hotbar)
+    /// empty last. Returns how many couldn't be removed (0 if all were).
+    /// </summary>
+    public int RemoveTool(ToolData data, int amount = 1)
+    {
+        if (data == null || amount <= 0) return amount;
+
+        for (int i = slots.Length - 1; i >= 0 && amount > 0; i--)
+        {
+            var slot = slots[i];
+            if (slot.data != data) continue;
+
+            int taken = Mathf.Min(slot.count, amount);
+            slot.count -= taken;
+            amount -= taken;
+            if (slot.count <= 0) slots[i] = new ToolSlot();
+        }
+
+        RaiseInventoryChanged();
+        return amount;
+    }
+
     /// <summary>Swaps the contents of two slots (used by popup drag-and-drop reordering).</summary>
     public void SwapSlots(int a, int b)
     {
@@ -173,7 +196,8 @@ public class ToolInventoryManager : MonoBehaviour, ISaveable
         return total;
     }
 
-    private int GetTotalOfAllTools()
+    /// <summary>How many tools there are in all slots together, whatever they are.</summary>
+    public int GetTotalOfAllTools()
     {
         if (slots == null) return 0;
 

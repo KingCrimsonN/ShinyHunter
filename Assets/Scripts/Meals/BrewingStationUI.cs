@@ -86,6 +86,7 @@ public class BrewingStationUI : MonoBehaviour
         PlayerStateManager.Instance.Freeze(Close);
 
         RefreshAll();
+        TutorialManager.TryShow(TutorialTopic.Cooking);
     }
 
     private void OnEnable()

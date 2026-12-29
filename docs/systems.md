@@ -47,9 +47,10 @@ behind the less obvious choices called out here.
 
 | File                           | Role                                                                                                                                                                                                                                 |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CaptureHitAreaUI.cs`          | One arc ("barrier") on the wheel — drawn via `Image.FillMethod.Radial360`, not a custom mesh. `UpdateAngle()` repositions it for moving barriers (Rare/Legendary rarities) without touching hit state — see `CaptureMinigameController.TickBarrierOrbit`. Arcs are reused: `SetArc` resets everything (hit, sparkle, broken caps, tweens) |
+| `CaptureHitAreaUI.cs`          | One arc ("barrier") on the wheel — drawn via `Image.FillMethod.Radial360`, not a custom mesh. `UpdateAngle()` repositions it for moving barriers without touching hit state — see `CaptureMinigameController.TickBarrierOrbit`. Arcs are reused: `SetArc` resets everything (hit, sparkle, broken caps, tweens) |
 | `CaptureMinigameConfig.cs`     | ScriptableObject. Rarity-indexed (0-3) barrier count/width/movement, creature max health, and post-hit dash speed/duration — read via `CaptureMinigameController.Instance`, not held directly by `CreatureAI` (scene-load-order reasons) — see decision log       |
 | `CaptureMinigameController.cs` | Spins the needle, resolves hits, computes final chance = points/barriers (a sparkly barrier is worth `ToolData.sparklyBarrierPoints`) + Capture Power's meal bonus + the tool's own family bonus. Head-start before play (`HeadStartRoutine`): Capture Power breaks barriers, then a family doll used on its family activates (doll grows, particles) and turns `sparklyBarrierCount` barriers sparkly. The doll's `activationColor` recolours those effects (`EffectRecolor`). Every run's barrier count/size/movement (rarity), time limit/attempts (tool), and time bonus (meal) are resolved fresh in `BeginCapture` — see decision log. `ForceEndMinigame()` lets `RunSummaryUI` cleanly resolve an in-progress capture when the expedition's overall time runs out mid-attempt. `BeginCapture` refuses once the run is over (`PlayerHealth.IsRunning`). Spawns `breakParticlesPrefab` at each broken barrier. End of a normal run = `EndSequence`: rolls the result, plays the reveal (nails/timer shrink, doll shrinks + bounces, success particles or vanish), then `CloseMinigame` applies it via `ICapturable.ResolveCapture`; `IsRunning` stays true through the reveal. A press is judged over the needle's whole step since the last frame (`CaptureHitAreaUI.OverlapsSweep`), so low FPS doesn't make it late. The needle stab is a DOTween (no Animator). Barriers, nails, needle marks and effects are pooled (`UnityEngine.Pool.ObjectPool`), the always-used effects made at scene load. On low quality (`hideWorldUpToQualityLevel`, default 0 = "Mobile") the 3D world isn't drawn while it is open (`WorldRenderPause`) |
+| `DollQuirk.cs` / `DollQuirkRunner.cs` | What a family doll does to the wheel now and then. `DollQuirk` = shared asset with the numbers (`ToolData.quirk`; the assets sit next to the dolls): Cold freezes the barriers, Warm speeds them up (both end when a sparkly barrier breaks), Plant holds the needle, Freaky teleports the barriers, Bug fades them. `DollQuirkRunner` = the running wheel's timer and state; the controller ticks it and multiplies its speeds by `OrbitMultiplier` / `NeedleMultiplier` |
 | `CapturePopupUI.cs`            | Overlay toast on every capture (static `InventoryManager.OnCritterCaptured`): icon + rarity frame, "Shining Appy" name (`nameFormats`), NEW badge for the first catch of that species AT that rarity, double-yield badge. DOTween slide in from the left, hold, slide out; queued; unscaled time |
 
 ## Creature -> Resource Transform Station
@@ -94,8 +95,12 @@ via index-entry click, side arrows, or bookmarks, all through one flip animation
 
 | File                                                                  | Role                                                                                                   |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `Shop.cs`                                                             | Pre-existing open/close/freeze, untouched throughout                                                   |
-| `ShopCatalogUI.cs` / `ShopItemButtonUI.cs` / `ShopPurchasePanelUI.cs` | Grid + quantity-purchase sub-panel. Automatically refunds if the inventory can't fit the full purchase |
+| `Shop.cs` | Open/close/freeze of the two screens: `Open` (buying) and `OpenSell` (selling), called by Virgil's dialogue actions |
+| `ShopOffer.cs` | One line of a shop screen, buying or selling: what is shown, unit price, limit, and `transfer` (hands it over, returns what couldn't be moved) |
+| `ShopGridUI.cs` -> `ShopCatalogUI.cs` / `ShopSellUI.cs` | The item list and its selection. Catalog = fixed tools and prices. Sell = what the player has, by category tab (critters, ingredients, tools) |
+| `ShopQuantityPanelUI.cs` -> `ShopPurchasePanelUI.cs` / `ShopSellPanelUI.cs` | Quantity selector and the deal. Buying stops at what is affordable and refunds what doesn't fit |
+| `ShopItemButtonUI.cs` | One button of either list |
+| `SellPriceConfig.cs` | Critter and ingredient prices per rarity; tools sell for a share of the catalog's price |
 | `HoldButtonUI.cs`                                                     | Hold-to-repeat with acceleration, used by the purchase panel's quantity +/- buttons                    |
 | `ShopMoneyDisplayUI.cs`                                               | Deliberately does NOT subscribe to `MoneyManager.OnMoneyChanged` for live updates — see decision log   |
 
@@ -121,6 +126,17 @@ via index-entry click, side arrows, or bookmarks, all through one flip animation
 | `ExpeditionMealManager.cs`                                                                                                                            | Persistent. THE central query point — every other system (`CreatureAI`, `Spawner`, `CaptureMinigameController`, `CreatureTransformStationUI`) asks this "what's my multiplier"; none of them know about `MealInstance` directly. Every modifier query now takes the creature/capture's family and checks it against `ActiveMeal.affectedFamily`. `ApplyChronoBonusIfMatching` (call once per capture) replaced the old banked-for-next-run Chrono Power entirely — see decision log |
 | `BrewingStationUI.cs` + supporting UI (`MealDetailsUI` = live preview of the meal the current cauldron makes, `BrewIngredientEntryUI`, `BrewCauldronSlotUI`, `MealResultPopupUI`, `MealInventoryPanelUI`, `MealBowlEntryUI`) | The cauldron popup: 8 slots (4 unlocked by default), drag ingredients in, Brew -> result popup -> Accept/Dump                                                                                                                   |
 | `ExpeditionMealSelectionUI.cs` + `MealCarouselEntryUI.cs`                                                                                             | Exit-door carousel: the selected bowl sits in the middle, Next/Previous slide a runtime-built track of bowls (not looped); confirm consumes the bowl and starts the scene transition. The always-available default meal (`ExpeditionMealManager.GetDefaultMeal()`, flagged `isDefault`) is appended last and is never consumed. Opened by `Doors.cs`, gated by `NoToolsWarningUI` if the player owns no tools — see decision log |
+
+## Tutorials (Tutorials/)
+
+| File | Role |
+| --- | --- |
+| `TutorialData.cs` | One asset per `TutorialTopic`: title and pages (picture + text). In `Assets/Tutorials` |
+| `TutorialManager.cs` | Persistent (GameManagers), `ISaveable` ("Tutorials"). `TryShow(topic)` shows it once per save. Stops time and restores what it found; `IsOpen` for anything reading input behind it (capture wheel, dex pages, tablet keys). Escape: `UIManager.HandleEscape` |
+| `TutorialPanelUI.cs` | The screen, on its own canvas above all others (HubCanvas 0, Overlay 45, UI Canvas 52) |
+
+`TryShow` is called by `UIManager` (Inventory, CritterDex), `PotionMaker` / `BrewingStationUI.Open` (Cooking),
+`CreatureTransformStationUI.Open` (Processing), `Shop` (either screen) and `CaptureMinigameController.BeginCapture`.
 
 ## Cross-cutting dependency notes
 

@@ -9,85 +9,53 @@ public class ShopItemEntry
     public int pricePerUnit;
 }
 
-/// <summary>
-/// Populates the shop's item grid from a fixed catalog and opens the
-/// purchase panel when an item is clicked. Fully rebuilds on OnEnable AND
-/// whenever ToolInventoryManager.OnInventoryChanged fires while the shop is
-/// open (same "grid rebuilds fully on refresh" convention as every other
-/// grid UI, see CLAUDE.md #8) - this is what keeps each button's "on hand"
-/// count live as purchases happen, not just correct the next time the shop
-/// is reopened.
-///
-/// A rebuild destroys/recreates every button, so the currently-selected
-/// item's highlight is re-applied to whichever NEW button instance matches
-/// it afterward - same pattern as CritterDexGridUI.
-/// </summary>
-public class ShopCatalogUI : MonoBehaviour
+/// <summary>The buying screen's list: a fixed catalog of tools and their prices. Tools are sold back for a share of these (ShopSellUI).</summary>
+public class ShopCatalogUI : ShopGridUI
 {
     [SerializeField] private List<ShopItemEntry> catalog = new List<ShopItemEntry>();
-    [SerializeField] private Transform gridParent;
-    [SerializeField] private ShopItemButtonUI itemButtonPrefab;
-    [SerializeField] private ShopPurchasePanelUI purchasePanel;
 
-    private readonly List<ShopItemButtonUI> spawned = new List<ShopItemButtonUI>();
-    private ShopItemButtonUI selectedButton;
-    private ShopItemEntry selectedEntry;
-
-    private void OnEnable()
+    /// <summary>What one costs here. False if it isn't sold.</summary>
+    public bool TryGetPrice(ToolData tool, out int price)
     {
-        BuildGrid();
-
-        if (purchasePanel != null) purchasePanel.OnClosed += HandlePurchasePanelClosed;
-        if (ToolInventoryManager.Instance != null) ToolInventoryManager.Instance.OnInventoryChanged += BuildGrid;
-    }
-
-    private void OnDisable()
-    {
-        if (purchasePanel != null) purchasePanel.OnClosed -= HandlePurchasePanelClosed;
-        if (ToolInventoryManager.Instance != null) ToolInventoryManager.Instance.OnInventoryChanged -= BuildGrid;
-    }
-
-    private void BuildGrid()
-    {
-        foreach (var button in spawned)
-            if (button != null) Destroy(button.gameObject);
-        spawned.Clear();
-
-        ShopItemButtonUI matchedButton = null;
-
         foreach (var entry in catalog)
         {
-            if (entry.item == null) continue;
-
-            int owned = ToolInventoryManager.Instance != null ? ToolInventoryManager.Instance.GetTotalCount(entry.item) : 0;
-
-            var button = Instantiate(itemButtonPrefab, gridParent);
-            button.Set(entry, owned, OnItemClicked);
-            spawned.Add(button);
-
-            if (entry == selectedEntry) matchedButton = button;
+            if (entry.item != tool) continue;
+            price = entry.pricePerUnit;
+            return true;
         }
-
-        selectedButton = matchedButton;
-        if (selectedButton != null) selectedButton.SetSelected(true);
+        price = 0;
+        return false;
     }
 
-    private void OnItemClicked(ShopItemEntry entry)
+    protected override void Listen(bool listen)
     {
-        if (selectedButton != null) selectedButton.SetSelected(false);
-
-        selectedEntry = entry;
-        selectedButton = spawned.Find(b => b.Entry == entry);
-        if (selectedButton != null) selectedButton.SetSelected(true);
-
-        if (purchasePanel != null)
-            purchasePanel.Show(entry);
+        var tools = ToolInventoryManager.Instance;
+        if (tools == null) return;
+        if (listen) tools.OnInventoryChanged += Rebuild;
+        else tools.OnInventoryChanged -= Rebuild;
     }
 
-    private void HandlePurchasePanelClosed()
+    protected override List<ShopOffer> GetOffers()
     {
-        if (selectedButton != null) selectedButton.SetSelected(false);
-        selectedButton = null;
-        selectedEntry = null;
+        var tools = ToolInventoryManager.Instance;
+        var offers = new List<ShopOffer>();
+        foreach (var entry in catalog)
+        {
+            var item = entry.item;
+            if (item == null) continue;
+
+            offers.Add(new ShopOffer
+            {
+                key = item,
+                icon = item.icon,
+                name = item.DisplayName,
+                description = item.DisplayDescription,
+                unitPrice = entry.pricePerUnit,
+                owned = tools != null ? tools.GetTotalCount(item) : 0,
+                maxQuantity = Mathf.Max(1, item.maxStack),
+                transfer = amount => ToolInventoryManager.Instance.AddTool(item, amount),
+            });
+        }
+        return offers;
     }
 }

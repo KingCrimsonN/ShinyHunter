@@ -29,7 +29,10 @@ public class PotionMaker : MonoBehaviour, IInteractable
         {
             potionUI.SetActive(!potionUI.activeSelf);
             if (potionUI.activeSelf)
+            {
                 PlayerStateManager.Instance.Freeze(ClosePotions);
+                TutorialManager.TryShow(TutorialTopic.Cooking);
+            }
         }
     }
 

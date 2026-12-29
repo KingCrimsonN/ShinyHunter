@@ -35,7 +35,7 @@ public class ToolData : ScriptableObject
     // Only meaningful for tools that trigger the capture minigame (currently
     // just the voodoo doll) - inert defaults for anything else. See
     // CaptureMinigameController and CreatureAI.TryCapture. Barrier COUNT/SIZE
-    // and WHETHER they move are rarity-driven instead - see CaptureMinigameConfig.
+    // and base speed are rarity-driven instead - see CaptureMinigameConfig.
     [Header("Capture Minigame")]
     [Tooltip("Seconds the player has to finish the capture minigame when using this tool.")]
     public float minigameTimeLimit = 5f;
@@ -43,7 +43,7 @@ public class ToolData : ScriptableObject
     [Min(1)] public int minigameAttemptCount = 3;
     [Tooltip("Multiplies how fast the NEEDLE spins around the wheel when using this tool: below 1 = slower and easier to time, above 1 = faster and harder. 1 = the controller's base needle speed.")]
     [Min(0.1f)] public float needleSpeedMultiplier = 1f;
-    [Tooltip("Multiplies moving barriers' orbit speed (only relevant for rarities where they move at all - CaptureMinigameConfig.barriersMovePerRarity) when using this tool. 1 = no change.")]
+    [Tooltip("Multiplies the barriers' orbit speed (CaptureMinigameConfig.barrierOrbitSpeedPerRarity) when using this tool. 1 = no change.")]
     public float barrierSpeedMultiplier = 1f;
 
     [Header("Capture Minigame - Extra Modifiers")]
@@ -63,6 +63,10 @@ public class ToolData : ScriptableObject
     public GameObject activationParticles;
     [Tooltip("The doll's colour: its activation particles and sparkly barriers take it (each keeps its own brightness), so the effect shows which family - or which kind of doll - it is.")]
     public Color activationColor = new Color(1f, 0.85f, 0.3f, 1f);
+
+    [Header("Capture Minigame - Quirk")]
+    [Tooltip("Optional: what this doll does to the wheel from time to time (freezes the barriers, holds the nail...). Happens whatever critter it is used on.")]
+    public DollQuirk quirk;
 
     /// <summary>Sparkly barriers this tool gives against a creature of this family - 0 if it has no family activation or the family doesn't match.</summary>
     public int SparklyBarriersFor(IngredientFamily family) =>

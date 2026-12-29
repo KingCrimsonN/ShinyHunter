@@ -19,6 +19,9 @@ public class GameTexts : ScriptableObject
     [SerializeField] private string notEnoughMoney = "Not enough money!";
     [Tooltip("{0} = how many didn't fit and were paid back.")]
     [SerializeField] private string inventoryFullRefund = "Inventory full - refunded {0}.";
+    [SerializeField] private string nothingToSell = "Nothing to sell here.";
+    [Tooltip("Shown for the last tool the player has: it can't be sold.")]
+    [SerializeField] private string keepOneTool = "You should keep at least one doll.";
     [SerializeField] private string bowlsFull = "All bowls are full - free one up before brewing.";
     [SerializeField] private string noIngredients = "Add at least one ingredient.";
     [SerializeField] private string noMeals = "No meals available";
@@ -58,6 +61,8 @@ public class GameTexts : ScriptableObject
     public static string Interact => Get(Current.interact);
     public static string NotEnoughMoney => Get(Current.notEnoughMoney);
     public static string InventoryFullRefund(int amount) => string.Format(Get(Current.inventoryFullRefund), amount);
+    public static string NothingToSell => Get(Current.nothingToSell);
+    public static string KeepOneTool => Get(Current.keepOneTool);
     public static string BowlsFull => Get(Current.bowlsFull);
     public static string NoIngredients => Get(Current.noIngredients);
     public static string NoMeals => Get(Current.noMeals);

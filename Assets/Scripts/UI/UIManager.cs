@@ -201,7 +201,7 @@ public class UIManager : MonoBehaviour
             return;
         }
 
-        if (extraOpened)
+        if (extraOpened || TutorialManager.IsOpen)
             return;
 
         // Each tab has its own shortcut key straight to that page - see HandleTabletShortcut.
@@ -212,7 +212,7 @@ public class UIManager : MonoBehaviour
 
     /// <summary>
     /// The single place Escape's behaviour is decided, in priority order:
-    /// (1) tablet open -> close it (universal "back"); (2) something ELSE
+    /// (0) a tutorial on top of everything -> close only that; (1) tablet open -> close it (universal "back"); (2) something ELSE
     /// has the player frozen (shop, brewing, transform table...) -> close
     /// THAT via PlayerStateManager.TryCloseCurrentPopup instead, and stop -
     /// never fall through to opening the tablet while frozen, regardless of
@@ -221,6 +221,12 @@ public class UIManager : MonoBehaviour
     /// </summary>
     public void HandleEscape()
     {
+        if (TutorialManager.IsOpen)
+        {
+            TutorialManager.Instance.Close();
+            return;
+        }
+
         if (tabletUI != null && tabletUI.activeSelf)
         {
             HideTabletUI();
@@ -282,6 +288,7 @@ public class UIManager : MonoBehaviour
         if (opening && !CanOpenTablet()) return;
 
         SetTabletOpen(opening);
+        ShowPageTutorial();
     }
 
     public void HideTabletUI()
@@ -374,5 +381,14 @@ public class UIManager : MonoBehaviour
         if (mapPage != null) mapPage.SetActive(page == mapPage);
         if (settingsPage != null) settingsPage.SetActive(page == settingsPage);
         if (critterDexPage != null) critterDexPage.SetActive(page == critterDexPage);
+        ShowPageTutorial();
+    }
+
+    /// <summary>The first time the inventory or the CritterDex is open, its tutorial comes up. (Not from SetTabletOpen: a shortcut key opens the tablet on the last page for a moment before switching to its own.)</summary>
+    private void ShowPageTutorial()
+    {
+        if (tabletUI == null || !tabletUI.activeSelf) return;
+        if (inventoryPage != null && inventoryPage.activeSelf) TutorialManager.TryShow(TutorialTopic.Inventory);
+        else if (critterDexPage != null && critterDexPage.activeSelf) TutorialManager.TryShow(TutorialTopic.CritterDex);
     }
 }

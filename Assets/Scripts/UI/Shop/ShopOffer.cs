@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 public class ShopOffer
 {
-    /// <summary>What it is (the asset, or species + rarity). The grid is rebuilt after every trade - this finds the same item again.</summary>
+    /// <summary>What it is (the asset, or species + rarity + double yield). The grid is rebuilt after every trade - this finds the same item again.</summary>
     public object key;
 
     public Sprite icon;
@@ -17,6 +17,8 @@ public class ShopOffer
     public string description;
     /// <summary>Empty for things without a rarity.</summary>
     public string rarity;
+    /// <summary>Critters only: these give double ingredients on the processing table.</summary>
+    public bool doubleYield;
 
     public int unitPrice;
     /// <summary>How many the player has.</summary>

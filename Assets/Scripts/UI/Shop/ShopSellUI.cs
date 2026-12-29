@@ -9,8 +9,8 @@ using UnityEngine.UI;
 /// (critters, ingredients, tools), each with its tab button. Prices come from
 /// SellPriceConfig; tools go for a share of what the shop asks for them.
 ///
-/// Critters are always grouped by species and rarity here. Plain ones are sold
-/// before double-yield ones, which are worth more on the processing table.
+/// Critters are always grouped by species and rarity here, with the double-yield
+/// ones on a line of their own (marked), so they are never sold by accident.
 ///
 /// The last tool can't be sold: Auntie gives free dolls to a player who has
 /// none, so selling them all would be free money, over and over.
@@ -113,31 +113,37 @@ public class ShopSellUI : ShopGridUI
     {
         foreach (var stack in CritterStack.Build(InventoryManager.Instance.Critters, grouped: true))
         {
-            offers.Add(new ShopOffer
-            {
-                key = (stack.Species, stack.Rarity),
-                icon = stack.Species.GetIcon(stack.Rarity),
-                name = stack.Species.DisplayName,
-                description = stack.Species.DisplayDescription,
-                rarity = GameTexts.Rarity(stack.Rarity),
-                unitPrice = prices.GetCritterPrice(stack.Rarity),
-                owned = stack.Count,
-                maxQuantity = stack.Count,
-                transfer = amount => TakeCritters(stack, amount),
-            });
+            AddCritters(offers, stack, doubleYield: false);
+            AddCritters(offers, stack, doubleYield: true);
         }
     }
 
-    private static int TakeCritters(CritterStack stack, int amount)
+    /// <summary>One line for the plain or the double-yield critters of a stack, if it has any.</summary>
+    private void AddCritters(List<ShopOffer> offers, CritterStack stack, bool doubleYield)
     {
-        var sold = new List<CapturedCritter>();
-        foreach (var critter in stack.Ordered(doubleYieldFirst: false))
+        var critters = new List<CapturedCritter>();
+        foreach (var critter in stack.Critters)
+            if (critter.doubleYield == doubleYield) critters.Add(critter);
+        if (critters.Count == 0) return;
+
+        offers.Add(new ShopOffer
         {
-            if (sold.Count >= amount) break;
-            sold.Add(critter);
-        }
-        InventoryManager.Instance.RemoveCritters(sold);
-        return amount - sold.Count;
+            key = (stack.Species, stack.Rarity, doubleYield),
+            icon = stack.Species.GetIcon(stack.Rarity),
+            name = stack.Species.DisplayName,
+            description = stack.Species.DisplayDescription,
+            rarity = GameTexts.Rarity(stack.Rarity),
+            doubleYield = doubleYield,
+            unitPrice = prices.GetCritterPrice(stack.Rarity),
+            owned = critters.Count,
+            maxQuantity = critters.Count,
+            transfer = amount =>
+            {
+                var sold = critters.GetRange(0, Mathf.Min(amount, critters.Count));
+                InventoryManager.Instance.RemoveCritters(sold);
+                return amount - sold.Count;
+            },
+        });
     }
 
     private void AddIngredients(List<ShopOffer> offers)

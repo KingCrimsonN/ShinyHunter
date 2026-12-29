@@ -2103,7 +2103,7 @@ All dex art/colors live on the `CritterFrames` asset; the sprites were assigned 
 - Buying and selling share the list, the button and the quantity panel (`ShopOffer` hides what kind of thing it is).
 - The last tool can't be sold: Auntie gives free dolls to a player with none, so it would be endless money.
 - Tools sell for a share of the CATALOG's price rather than a price of their own, so the two can't drift into a profit.
-- Critters are always grouped here, whatever the inventory's view setting, and plain ones go before double-yield ones.
+- Critters are always grouped here, whatever the inventory's view setting, and the double-yield ones of a group get a line of their own with a mark (same price), so they are never sold by accident.
 
 ## Tutorials
 

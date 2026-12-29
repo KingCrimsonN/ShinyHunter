@@ -11,6 +11,8 @@ public class ShopItemButtonUI : MonoBehaviour, IPointerClickHandler, IPointerEnt
     [SerializeField] private TMP_Text nameText;
     [Tooltip("Optional: the rarity of a critter or ingredient (empty for tools).")]
     [SerializeField] private TMP_Text rarityText;
+    [Tooltip("Optional: shown on critters that give double ingredients.")]
+    [SerializeField] private GameObject doubleYieldMark;
     [SerializeField] private TMP_Text priceText;
     [SerializeField] private GameObject hoverHighlight;
     [SerializeField] private TMP_Text onHandText;
@@ -29,6 +31,7 @@ public class ShopItemButtonUI : MonoBehaviour, IPointerClickHandler, IPointerEnt
         if (icon != null) icon.sprite = offer.icon;
         if (nameText != null) nameText.text = offer.name;
         if (rarityText != null) rarityText.text = offer.rarity ?? string.Empty;
+        if (doubleYieldMark != null) doubleYieldMark.SetActive(offer.doubleYield);
         if (priceText != null) priceText.text = offer.unitPrice.ToString("N0");
         if (onHandText != null) onHandText.text = offer.owned > 0 ? offer.owned.ToString() : string.Empty;
 

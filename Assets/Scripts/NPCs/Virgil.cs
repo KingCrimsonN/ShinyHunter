@@ -30,6 +30,9 @@ public class Virgil : NPCDialogueTrigger
         }
         else
         {
+            hasJumpscared = DialogueManager.Instance.HasStarted(Dialogue);
+
+            animator.SetBool("Idle", hasJumpscared);
             animator.SetTrigger("Laugh");
             if (data == null || DialogueManager.Instance == null) return;
             DialogueManager.Instance.StartDialogue(data, HeadPoint, this);
